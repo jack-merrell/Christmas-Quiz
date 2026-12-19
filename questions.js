@@ -1,6 +1,6 @@
 export default [
 ["Film","Which actor sparked a row in March by saying “no one cares” about ballet or opera?",1,"Jacob Elordi","Timothée Chalamet","Jenna Ortega","Sydney Sweeney"],
-["Music","Joni Mitchell made headlines in October. Which country was the singer born in?",2,"United States","Ireland","Canada","Australia"],
+["Music","What milestone is Joni Mitchell celebrating in this October photo?",2,"Receiving a White House award","Voting in the US midterms","Becoming a US citizen","Receiving a Grammy"],
 ["Film","Which ancient epic did Christopher Nolan bring to cinemas in 2026?",0,"The Odyssey","The Iliad","The Aeneid","Beowulf"],
 ["Adventure","Karl Bushby finally made it home to Hull in November. How long had he been travelling from Chile?",3,"8 years","12 years","19 years","28 years"],
 ["Architecture","Which architect designed the sweeping curves of Morocco’s Royal Theatre of Rabat?",2,"Oscar Niemeyer","César Pelli","Zaha Hadid","Robert Venturi"],
@@ -8,8 +8,8 @@ export default [
 ["Food","In which Australian city did an Italian chef’s row with his restaurant boss make headlines in November?",1,"Perth","Brisbane","Melbourne","Sydney"],
 ["History","How tall was the presidential statue Donald Trump wanted installed at the Smithsonian for Constitution Day?",3,"6 feet","8 feet","20 feet","11 feet"],
 ["Film","What was the subtitle of Tom Holland’s 2026 Spider-Man film?",0,"Brand New Day","Far From Home","Homecoming","No Way Home"],
-["Books","Under Brazil’s Remission for Reading scheme, how much time can one book take off a prison sentence?",2,"One day","Two weeks","Four days","One month"],
-["Art","Who received Winston Churchill’s only wartime painting of the Second World War as a gift?",1,"Charles de Gaulle","Franklin D. Roosevelt","Joseph Stalin","King George VI"],
+["Books","Which jailed former president joined a scheme offering four days off a sentence for each book read?",3,"Nicolas Sarkozy","Yoon Suk Yeol","Nicolás Maduro","Jair Bolsonaro"],
+["Art","Who received Churchill’s painting of the Koutoubia Mosque after the 1943 Casablanca Conference?",1,"Charles de Gaulle","Franklin D. Roosevelt","Joseph Stalin","King George VI"],
 ["Fashion","Zendaya’s earrings at a London photocall for The Odyssey reportedly included artefacts dating back how far?",3,"300 years","800 years","1,500 years","3,000 years"],
 ["Television","Fans could book the lakeside cottage from which ice hockey romance on Airbnb?",0,"Heated Rivalry","Rivals","Off Campus","Euphoria"],
 ["Music","Bob Dylan’s Vatican outfit evoked “Man in the Long Black Coat”. Which album features the song?",2,"Blonde on Blonde","Rough and Rowdy Ways","Oh Mercy","Blood on the Tracks"],

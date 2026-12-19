@@ -65,7 +65,7 @@ panel(`<div class="tag">Final scores · out of 20</div><h2>Leaderboard</h2><p>${
 return
 }
 const reveal=step%2===1
-panel(`<div class="tag">${category} · Question ${Math.floor(step/2)+1} of 20</div><h3>${title}</h3>
+panel(`<div class="tag">${category} · Question ${Math.floor(step/2)+1} of 20</div><h3>${title}</h3>${Math.floor(step/2)===1?document.querySelector("#photo").innerHTML:""}
 ${options.map((v,i)=>`<button class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${host||reveal||choice!=null?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
 <p>${host?answered+' of '+players.length+' answered':reveal?(choice===correct?'Correct!':choice==null?'Time’s up!':'Not this time!'):(choice==null?'Tap once to lock in your answer.':'Answer locked in. Waiting for the reveal…')}</p>
 ${host?`<button class="primary" onclick="advance()">${step===39?'Show final scores':reveal?'Next question':'Reveal answer'}</button>`:reveal?'Waiting for the host…':''}
