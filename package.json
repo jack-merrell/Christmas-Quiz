@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
+    "qrcode-generator": "^2.0.4"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "node dev.js",
+    "build": "node build.js"
+  }
+}
