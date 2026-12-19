@@ -13,4 +13,4 @@ for await(const b of req)body+=b
 const r=await handle(new Request('http://localhost'+req.url,{method:req.method,headers:req.headers,body:body||undefined}))
 res.writeHead(r.status,Object.fromEntries(r.headers))
 res.end(await r.text())
-}).listen(process.env.PORT||5173,'0.0.0.0')
+}).listen(process.env.PORT||4173,'127.0.0.1')
