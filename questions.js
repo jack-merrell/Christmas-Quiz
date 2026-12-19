@@ -4,7 +4,7 @@ export default [
 ["Film","Which ancient epic did Christopher Nolan bring to cinemas in 2026?",0,"The Odyssey","The Iliad","The Aeneid","Beowulf"],
 ["Adventure","Karl Bushby finally made it home to Hull in November. How long had he been travelling from Chile?",3,"8 years","12 years","19 years","28 years"],
 ["Architecture","Which architect designed the sweeping curves of Morocco’s Royal Theatre of Rabat?",2,"Oscar Niemeyer","César Pelli","Zaha Hadid","Robert Venturi"],
-["Music","Which 1976 Cliff Richard hit found a new generation of fans through a trailer this year?",0,"Devil Woman","Summer Holiday","We Don’t Talk Anymore","Living Doll"],
+["Gaming","Which video game’s trailer featured Cliff Richard’s 1976 hit “Devil Woman”?",1,"Forza Horizon 6","Grand Theft Auto VI","Resident Evil Requiem","Fable"],
 ["Food","In which Australian city did an Italian chef’s row with his restaurant boss make headlines in November?",1,"Perth","Brisbane","Melbourne","Sydney"],
 ["History","How tall was the presidential statue Donald Trump wanted installed at the Smithsonian for Constitution Day?",3,"6 feet","8 feet","20 feet","11 feet"],
 ["Film","What was the subtitle of Tom Holland’s 2026 Spider-Man film?",0,"Brand New Day","Far From Home","Homecoming","No Way Home"],
