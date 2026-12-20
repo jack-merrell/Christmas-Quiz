@@ -100,11 +100,14 @@ panel(`<div class="tag">Final scores · out of ${state.total}</div><h2>Leaderboa
 return
 }
 const {reveal,number,total,photo,alt}=state
+const [prompt,...lines]=title.split('\n')
+const verse=lines.join('<br>').replace('_____',reveal?('<strong>'+options[correct]+'</strong>'):'<span class="blank" aria-label="blank">_____</span>')
 const existingVideo=main.querySelector('video')
 const nextLabel=reveal
   ? (number===total?'Show final scores':'Reveal answer '+(number+1))
   : (number===total?'Reveal answer 1':'Next question')
-panel(`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${title}</h3>${photo==="joe"?'<div class="pudding-scene"><div id="clip"></div><img class="puddings" alt="" src="data:image/png;base64,PUDDINGIMAGE"></div>':photo?`<img class="clue" src="/photos/${photo}.jpg" alt="${alt}">`:""}
+panel(`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${prompt}</h3>${photo==='poetry'?`<blockquote class="verse">${verse}</blockquote>
+<div class="poetry-scene"><img class="reader" src="/photos/poetry.jpg" alt="${alt}"><img class="boat" alt="The Owl and the Pussycat in a pea-green boat" src="data:image/png;base64,BOATIMAGE"></div>`:photo==="joe"?'<div class="pudding-scene"><div id="clip"></div><img class="puddings" alt="" src="data:image/png;base64,PUDDINGIMAGE"></div>':photo?`<img class="clue" src="/photos/${photo}.jpg" alt="${alt}">`:""}
 ${state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${host||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
 ${host?`<p>${answered} of ${players.length} answered</p><button class="primary" onclick="advance()">${nextLabel}</button>`:''}
 ${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</div>':''}`,true)

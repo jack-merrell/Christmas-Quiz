@@ -23,7 +23,7 @@ if(range){
 }
 return new Response(bytes,{headers})
 }
-const image=url.pathname.match(/^\/photos\/(legacy|joe|[0-9]+)\.jpg$/)
+const image=url.pathname.match(/^\/photos\/(legacy|joe|poetry|[0-9]+)\.jpg$/)
 if(image){
 const src=PHOTOS[image[1]]
 if(!src)return new Response('Not found',{status:404})
@@ -47,12 +47,11 @@ if(!/^\d{6}$/.test(code))return fail('Enter a six-digit room code.')
 const room=await sql('SELECT * FROM rooms WHERE code=? AND created>?',code,cutoff).first()
 if(!room)return fail('Room not found. Check the code or ask your host.')
 const host=room.host===id
-// Steps 0–60 belong to games already running the previous 20-question set.
-// Preserve the 18-question set for rooms already in progress. New games start at 200.
-const legacy=room.step>=0 && room.step<100
-const previous=room.step>=100 && room.step<200
-const questions=legacy?legacyQuestions:previous?currentQuestions.filter(row=>row[7]!=='joe'):currentQuestions
-const start=legacy?0:previous?100:200
+// Keep the question indices stable for rooms that have already started.
+const start=room.step<0?300:Math.floor(room.step/100)*100
+const legacy=start===0
+const questions=legacy?legacyQuestions:start===300?currentQuestions:
+  currentQuestions.filter(row=>row[7]!=='poetry' && (start!==100 || row[7]!=='joe'))
 const end=start+questions.length*2
 const reviewStart=end+1
 function nextStep(current){
