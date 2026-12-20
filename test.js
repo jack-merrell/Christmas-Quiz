@@ -17,6 +17,13 @@ assert.equal(audio.headers.get('content-type'),'audio/mpeg')
 assert.ok(Buffer.from(await audio.arrayBuffer()).equals(fs.readFileSync('music.mp3')))
 }
 assert.ok(Number.isFinite(await (await handle(new Request('http://local/clock'))).json()))
+assert.equal(qs.length,19)
+assert.equal(qs[1][3+qs[1][2]],'At least 4 inches')
+const clip=await handle(new Request('http://local/joe.mp4'))
+assert.ok(Buffer.from(await clip.arrayBuffer()).equals(fs.readFileSync('joe.mp4')))
+const range=await handle(new Request('http://local/joe.mp4',{headers:{Range:'bytes=0-1'}}))
+assert.equal(range.status,206)
+assert.equal((await range.arrayBuffer()).byteLength,2)
 let state=await call(h,'next')
 for(const [i,[,title,c]] of qs.entries()){
 const {step}=state
@@ -31,7 +38,7 @@ assert.equal(photo.headers.get('content-type'),'image/jpeg')
 assert.equal(Buffer.from(await photo.arrayBuffer()).readUInt16BE(0),0xffd8)
 assert.equal(state.correct,undefined)
 assert.equal(state.reveal,false)
-if(i===3){
+if(i===4){
 assert.match(title,/Devil Woman/)
 assert.ok(state.musicStart>Date.now())
 assert.equal((await call(q,'read')).musicStart,state.musicStart)
@@ -72,33 +79,50 @@ assert.deepEqual((await call(q,'read')).scores.map(p=>p.score),[qs.length,0])
 assert.equal(state.total,qs.length)
 console.log(`Passed ${qs.length} questions, ${qs.length} reveals and final scores`)
 
-// Exercise the actual scheduling code with a controllable audio clock.
+// Simulate two different clocks and a mobile browser requiring a gesture.
 const {runInNewContext}=await import('node:vm')
-const starts=[]
-let stops=0
-const button={}
-const sandbox={
-  document:{querySelector:()=>button,addEventListener(){}},
-  window:{addEventListener(){}},setInterval(){},
-  performance:{now:()=>5000},starts,
-  fakeContext:{currentTime:10,state:'running',outputLatency:.05,
-    createBufferSource:()=>({connect(){},disconnect(){},stop(){stops++},start(...a){starts.push(a)}})}
+for(const host of [true,false]){
+  const button={}
+  let permitted=host,plays=0
+  const sandbox={
+    document:{querySelector:()=>button,addEventListener(){}},
+    window:{addEventListener(){}},setInterval(){},
+    performance:{now:()=>host?5000:2000},
+    Audio:class{
+      src='blob:music';duration=217;readyState=4;paused=true;currentTime=0
+      addEventListener(){}
+      async play(){if(!permitted)throw Error();this.paused=false;plays++}
+      pause(){this.paused=true}
+    },
+    allow(){permitted=true},assert,host,button
+  }
+  await runInNewContext(fs.readFileSync('music.js','utf8')+`
+  let state={host,number:1,code:'123456'}
+  clockRoom=state.code
+  offset=host?1000:4000
+  ;(async()=>{
+    unlockMusic()
+    await Promise.resolve()
+    assert.ok(player.paused)
+    state={...state,musicStart:8500,number:5}
+    syncMusic()
+    await Promise.resolve();await Promise.resolve()
+    if(!host){
+      assert.equal(button.hidden,false)
+      allow()
+      unlockMusic()
+    }
+    assert.equal(player.currentTime,.5)
+    assert.ok(!player.paused)
+    syncMusic()
+    stopMusic()
+    state.musicStart=4000
+    syncMusic()
+    assert.equal(player.currentTime,5)
+    state.musicStart=null
+    syncMusic()
+    assert.ok(player.paused)
+  })()`,sandbox)
+  assert.equal(plays,host?3:2)
 }
-runInNewContext(fs.readFileSync('music.js','utf8')+`
-let state={musicStart:8500}
-offset=1000
-audioContext=fakeContext
-track={duration:214}
-scheduleMusic()
-scheduleMusic()
-state.musicStart=null
-scheduleMusic()
-state.musicStart=4000
-scheduleMusic()
-audioContext.state='suspended'
-scheduleMusic()
-`,sandbox)
-assert.deepEqual(starts,[[12.45,0],[10,2.05]])
-assert.equal(stops,1)
-assert.equal(button.hidden,false)
-console.log('Passed music scheduling, cancellation, catch-up and tap fallback')
+console.log('Passed shared host/player timing, blocked playback, late join and stop')

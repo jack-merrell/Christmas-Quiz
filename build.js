@@ -5,7 +5,7 @@ import legacy from './legacy-questions.js'
 const read=f=>fs.readFileSync(f,'utf8')
 const base64=f=>fs.readFileSync(f).toString('base64')
 const font=f=>base64('node_modules/@fontsource'+f)
-const photos=Object.fromEntries(questions.map(row=>[row[7],base64('photos/'+row[7]+'.jpg')]))
+const photos=Object.fromEntries(questions.map(row=>[row[7],base64(row[7]==='joe'?'joe.jpg':'photos/'+row[7]+'.jpg')]))
 photos.legacy=base64('joni.jpg')
 const page=read('index.html')
   .replace('ANTONFONT',font('/anton/files/anton-latin-400-normal.woff2'))
@@ -14,6 +14,6 @@ const page=read('index.html')
   .replace('/*APP*/',()=>read('music.js')+'\n'+read('app.js'))
 
 fs.mkdirSync('dist/server',{recursive:true})
-const constants={TRACK:base64('music.mp3'),PAGE:page,PHOTOS:photos,currentQuestions:questions,legacyQuestions:legacy}
+const constants={VIDEO:base64('joe.mp4'),TRACK:base64('music.mp3'),PAGE:page,PHOTOS:photos,currentQuestions:questions,legacyQuestions:legacy}
 const prefix=Object.entries(constants).map(([name,value])=>'const '+name+'='+JSON.stringify(value)+';').join('\n')
 fs.writeFileSync('dist/server/index.js',prefix+'\n'+read('worker.js'))

@@ -1,7 +1,28 @@
+function decodeMedia(data){
+const bytes=new Uint8Array(data.length*3/4)
+let size=0
+for(let i=0;i<data.length;i+=32768){
+const chunk=atob(data.slice(i,i+32768))
+for(let j=0;j<chunk.length;j++)bytes[size++]=chunk.charCodeAt(j)
+}
+return bytes.subarray(0,size)
+}
 export default {async fetch(req,{DB}){
 const url=new URL(req.url)
 if(url.pathname==='/clock')return Response.json(Date.now(),{headers:{'Cache-Control':'no-store'}})
-const image=url.pathname.match(/^\/photos\/(legacy|[0-9]+)\.jpg$/)
+if(url.pathname==='/joe.mp4'){
+const bytes=decodeMedia(VIDEO)
+const headers={'Content-Type':'video/mp4','Accept-Ranges':'bytes','Cache-Control':'public, max-age=86400'}
+const range=req.headers.get('Range')?.match(/^bytes=(\d+)-(\d*)$/)
+if(range){
+  const first=Number(range[1]),last=Math.min(Number(range[2]||bytes.length-1),bytes.length-1)
+  if(first>last)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+bytes.length}})
+  headers['Content-Range']=`bytes ${first}-${last}/${bytes.length}`
+  return new Response(bytes.slice(first,last+1),{status:206,headers})
+}
+return new Response(bytes,{headers})
+}
+const image=url.pathname.match(/^\/photos\/(legacy|joe|[0-9]+)\.jpg$/)
 if(image){
 const src=PHOTOS[image[1]]
 if(!src)return new Response('Not found',{status:404})
@@ -26,10 +47,11 @@ const room=await sql('SELECT * FROM rooms WHERE code=? AND created>?',code,cutof
 if(!room)return fail('Room not found. Check the code or ask your host.')
 const host=room.host===id
 // Steps 0–60 belong to games already running the previous 20-question set.
-// A lobby starts the new set at 100 so old picks always use their original key.
+// Preserve the 18-question set for rooms already in progress. New games start at 200.
 const legacy=room.step>=0 && room.step<100
-const questions=legacy?legacyQuestions:currentQuestions
-const start=legacy?0:100
+const previous=room.step>=100 && room.step<200
+const questions=legacy?legacyQuestions:previous?currentQuestions.filter(row=>row[7]!=='joe'):currentQuestions
+const start=legacy?0:previous?100:200
 const end=start+questions.length*2
 const reviewStart=end+1
 function nextStep(current){
@@ -47,13 +69,7 @@ await sql('INSERT OR IGNORE INTO players VALUES(?,?,?)',code,id,name).run()
 const me=host?null:await sql('SELECT name FROM players WHERE room=? AND id=?',code,id).first()
 if(!host&&!me)return fail(action=='join'?'That name is taken. Try another.':'Join the room to play.')
 if(action==='audio'){
-const bytes=new Uint8Array(TRACK.length*3/4)
-let size=0
-for(let i=0;i<TRACK.length;i+=32768){
-const chunk=atob(TRACK.slice(i,i+32768))
-for(let j=0;j<chunk.length;j++)bytes[size++]=chunk.charCodeAt(j)
-}
-return new Response(bytes.subarray(0,size),{headers:{'Content-Type':'audio/mpeg','Cache-Control':'private, no-store'}})
+return new Response(decodeMedia(TRACK),{headers:{'Content-Type':'audio/mpeg','Cache-Control':'private, no-store'}})
 }
 if(action=='next'&&host&&step===room.step&&step!==end){
 const next=nextStep(step)
@@ -69,7 +85,7 @@ const submitted=req.headers.get('x-step')
 if(submitted===String(step))await sql('INSERT OR REPLACE INTO picks SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM rooms WHERE code=? AND step=?)',code,id,n,a,code,step).run()
 }
 const {results}=await sql('SELECT players.name,players.id,picks.a FROM players LEFT JOIN picks ON players.id=picks.id AND players.room=picks.room AND picks.n=? WHERE players.room=?',n,code).all()
-const state={code,host,step,musicStart:room.music_start,total:questions.length,name:me?.name,players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
+const state={serverTime:Date.now(),code,host,step,musicStart:room.music_start,total:questions.length,name:me?.name,players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
 if(step>=0&&step!==end){
 const [category,title,correct,A,B,C,D,photo,alt]=questions[n]
 const options=[A,B,C,D]

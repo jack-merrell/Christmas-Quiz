@@ -7,7 +7,7 @@ function panel(html,wide=false){main.innerHTML='<section class="panel '+(wide?'w
 function joinForm(code=''){
 document.body.classList.remove('playing')
 panel(`<h2>Join a game</h2><form id="entry"><label>Room code<input name="code" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code" value="${code}" required></label><label>Your nickname<input name="name" maxlength="22" required placeholder="Enter your name"></label><button class="primary">Join game</button></form><button class="small" onclick="location.href='/'">Back</button>`)
-document.querySelector('#entry').onsubmit=e=>{e.preventDefault();act('join',Object.fromEntries(new FormData(e.target)))}
+document.querySelector('#entry').onsubmit=e=>{e.preventDefault();unlockMusic();act('join',Object.fromEntries(new FormData(e.target)))}
 }
 async function act(action,data={}){
 if(busy){
@@ -18,8 +18,10 @@ const seq=++serial
 busy=action!=='read'
 
 try{
+const requestStart=performance.now()
 const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','x-step':String(state?.step)},body:JSON.stringify({id,code:state?.code,step:state?.step,action,...data}),signal:AbortSignal.timeout(8000)})
 const s=await r.json()
+if(Number.isFinite(s.serverTime)){if(offset==null)offset=s.serverTime-(requestStart+performance.now())/2;delete s.serverTime}
 if(seq!==serial)return
 if(s.error){
 if(action==='read'){state=null;syncMusic();joinForm(data.code);if(s.error.startsWith('Join'))return}
@@ -64,13 +66,28 @@ panel(`<div class="tag">Final scores · out of ${state.total}</div><h2>Leaderboa
 return
 }
 const {reveal,number,total,photo,alt}=state
+const existingVideo=main.querySelector('video')
 const nextLabel=reveal
   ? (number===total?'Show final scores':'Reveal answer '+(number+1))
   : (number===total?'Reveal answer 1':'Next question')
-panel(`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${title}</h3>${photo?`<img class="clue" src="/photos/${photo}.jpg" alt="${alt}">`:""}
+panel(`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${title}</h3>${photo==="joe"?'<div id="clip"></div>':photo?`<img class="clue" src="/photos/${photo}.jpg" alt="${alt}">`:""}
 ${options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${host||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
 ${host?`<p>${answered} of ${players.length} answered</p><button class="primary" onclick="advance()">${nextLabel}</button>`:''}
 ${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</div>':''}`,true)
+if(photo==='joe'){
+  const video=existingVideo||document.createElement('video')
+  if(!existingVideo){
+    video.className='clue'
+    video.defaultMuted=video.muted=video.loop=video.autoplay=video.playsInline=true
+    for(const attr of ['muted','loop','autoplay','playsinline','webkit-playsinline'])video.setAttribute(attr,'')
+    video.poster='/photos/joe.jpg'
+    video.setAttribute('aria-label',alt)
+    video.src='/joe.mp4'
+    video.onerror=()=>{const img=new Image();img.src=video.poster;img.className='clue';img.alt=alt;video.replaceWith(img)}
+  }
+  document.querySelector('#clip').replaceWith(video)
+  video.play()?.catch(()=>{})
+}
 }
 const room=new URLSearchParams(location.search).get('room')
 if(/^\d{6}$/.test(room)){joinForm(room);act('read',{code:room})}
