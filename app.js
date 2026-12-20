@@ -57,7 +57,7 @@ if(host){
 const qr=qrcode(0,'M');qr.addData(location.href);qr.make()
 invite=`<div style="margin:16px auto 0">${qr.createSvgTag(4,12)}</div><button class="small" onclick="copyLink()">Copy invite link</button>`
 }
-panel(`<div class="tag">${host?'Host lobby':'You’re in, '+escapeName(name)+'!'} · Room code</div><h2 style="letter-spacing:6px">${code}</h2>${invite}<p>Players (${players.length})</p>${players.map(p=>'<span class="chip">'+escapeName(p)+'</span>').join('')||'Waiting for players…'}${host?`<button class="primary" onclick="advance()" ${players.length?'':'disabled style="opacity:.55"'}>Start quiz</button>`:'<p>Waiting for the host to start…</p>'}<button class="small" onclick="location.href='/'">Home</button>`)
+panel(`<div class="tag">${host?'Host lobby':'You’re in, '+escapeName(name)+'!'}</div><div class="lobby-code">Room code <strong>${code}</strong></div>${invite}<p>Players (${players.length})</p>${players.map(p=>'<span class="chip">'+escapeName(p)+'</span>').join('')||'Waiting for players…'}${host?`<button class="primary" onclick="advance()" ${players.length?'':'disabled style="opacity:.55"'}>Start quiz</button>`:'<p>Waiting for the host to start…</p>'}<button class="small" onclick="location.href='/'">Home</button>`)
 return
 }
 if(scores){
@@ -72,7 +72,7 @@ panel(`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} o
 ${options.map((v,i)=>`<button class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${host||reveal||choice!=null?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
 <p>${host?answered+' of '+players.length+' answered':reveal?(choice===correct?'Correct!':choice==null?'No answer submitted.':'Not this time!'):(choice==null?'Tap once to lock in your answer.':'Answer locked in. Waiting for the host…')}</p>
 ${host?`<button class="primary" onclick="advance()">${nextLabel}</button>`:reveal?'Waiting for the host…':''}
-<div style="margin-top:23px;font-size:14px">Room ${code} · ${host?'Host':escapeName(name)}</div>`,true)
+<div style="margin-top:23px;font-size:14px">${host?'Host <span class="room-note">· Room '+code+'</span>':escapeName(name)}</div>`,true)
 }
 const room=new URLSearchParams(location.search).get('room')
 if(/^\d{6}$/.test(room)){joinForm(room);act('read',{code:room})}
