@@ -24,7 +24,7 @@ export default [
   ["Fashion", "Zendaya’s earrings at a London photocall for The Odyssey may contain artefacts up to 3,000 years old. Which country are they from?",
     1, "Greece", "Iran", "Egypt", "Turkey",
     12, "Zendaya wearing large gold discs with raised centres and intricate patterns"],
-  ["Film", "In Ramayana: Rise of a Legend, an exiled prince is the human incarnation of which Hindu deity?",
+  ["Film", "Ramayana: Rise of a Legend opened in November 2026 as India’s most expensive film. Its exiled prince is the human incarnation of which Hindu deity?",
     1, "Brahma", "Vishnu", "Shiva", "Lakshmi",
     15, "A throne room scene from Ramayana: Rise of a Legend"],
   ["Theatre", "Which film director will make their theatre debut with The Popinjay Cavalier, a West End comedy starring Sacha Baron Cohen?",
