@@ -107,11 +107,11 @@ function chooseCountry(i){
 function countryMap(){
   const {options,reveal,name,photo,alt}=state
   const labels=options.map((place,i)=>`<button type="button" data-country="${place}" value="${i}" ${reveal||!name?'disabled':''}>${place}<span aria-hidden="true"></span></button>`).join('')
-  const image=reveal?`<img src="/photos/${photo}.jpg" alt="${alt}">`:''
   return `<div class="geography${reveal?' solution':''}">
     <div class="country-map" role="group" aria-label="Choose a country">
       <!--EARRINGS_MAP-->${labels}
-    </div>${image}
+    </div>
+    <img src="/photos/${photo}.jpg" alt="${alt}" width="700" height="360">
   </div>`
 }
 function bindCountryMap(){

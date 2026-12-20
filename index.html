@@ -180,7 +180,8 @@ main:has(.host-lobby){padding-block:22px 30px;grid-template-columns:minmax(0,1fr
 .country-map g[data-status]:not([data-status=""]){fill:var(--highlight);stroke:var(--ink);stroke-width:3}
 .country-map:has(button:disabled) g[data-country]{cursor:default}
 @media(max-width:620px){
- .geography.solution{flex-direction:column;gap:12px}
+ .geography{flex-direction:column-reverse;gap:12px}
+ .geography.solution{flex-direction:column}
  .geography img{width:min(78%,32svh,265px)}
 }
 </style></head><body>
