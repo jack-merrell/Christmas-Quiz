@@ -39,9 +39,9 @@ export default [
   ["Travel", "Despite co-hosting the World Cup, the US expected fewer overseas visitors this year. Which country sent slightly more visitors in the first nine months?",
     0, "Japan", "UK", "Brazil", "Italy",
     26, "Travellers walking through an airport terminal"],
-  ["Television", "Which hit TV show from the 2010s announced its return in October with a mock video call between cast members?",
-    3, "Orange Is the New Black", "Parks and Recreation", "Fleabag", "Girls",
-    28, "Scenes from the four shows, in answer order"],
+  ["Freeze Frame", "At the World Humanoid Robot Games in Beijing, what did the white robot do next?",
+    2, "Run into a cameraman", "Stop and wave to the crowd", "Crash into a wall", "Win and strike Usain Bolt’s lightning pose",
+    "robot", "A white robot sprints down the track with a red robot behind it"],
   ["Fashion", "Louis Vuitton teamed up with which artist’s estate for this year’s New York show?",
     3, "Roy Lichtenstein", "Jean-Michel Basquiat", "Andy Warhol", "Keith Haring",
     29, "A runway model wears a New York print with bold black outlines and green figures holding up a red apple"],
@@ -61,3 +61,8 @@ export default [
     2, "Dick Van Dyke", "Woody Allen", "Mel Brooks", "John Cleese",
     40, "The four comedians, in answer order"]
 ]
+
+// Preserve scores in rooms started before the freeze frame update.
+export const previousTV=["Television", "Which hit TV show from the 2010s announced its return in October with a mock video call between cast members?",
+    3, "Orange Is the New Black", "Parks and Recreation", "Fleabag", "Girls",
+    28, "Scenes from the four shows, in answer order"]

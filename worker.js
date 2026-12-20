@@ -11,8 +11,8 @@ export default {async fetch(req,{DB}){
 const url=new URL(req.url)
 if(url.pathname==='/favicon.ico')return new Response(decodeMedia(FAVICON),{headers:{'Content-Type':'image/x-icon','Cache-Control':'public, max-age=86400'}})
 if(url.pathname==='/clock')return Response.json(Date.now(),{headers:{'Cache-Control':'no-store'}})
-if(url.pathname==='/joe.mp4'){
-const bytes=decodeMedia(VIDEO)
+if(url.pathname==='/joe.mp4'||url.pathname==='/race.mp4'){
+const bytes=decodeMedia(url.pathname==='/race.mp4'?HINT:VIDEO)
 const headers={'Content-Type':'video/mp4','Accept-Ranges':'bytes','Cache-Control':'public, max-age=86400'}
 const range=req.headers.get('Range')?.match(/^bytes=(\d+)-(\d*)$/)
 if(range){
@@ -23,7 +23,7 @@ if(range){
 }
 return new Response(bytes,{headers})
 }
-const image=url.pathname.match(/^\/photos\/(legacy|joe|poetry|[0-9]+)\.jpg$/)
+const image=url.pathname.match(/^\/photos\/(legacy|joe|poetry|robot|[0-9]+)\.jpg$/)
 if(image){
 const src=PHOTOS[image[1]]
 if(!src)return new Response('Not found',{status:404})
@@ -48,10 +48,11 @@ const room=await sql('SELECT * FROM rooms WHERE code=? AND created>?',code,cutof
 if(!room)return fail('Room not found. Check the code or ask your host.')
 const host=room.host===id
 // Keep the question indices stable for rooms that have already started.
-const start=room.step<0?400:Math.floor(room.step/100)*100
+const start=room.step<0?500:Math.floor(room.step/100)*100
 const legacy=start===0
-const questions=legacy?legacyQuestions:start>=300?currentQuestions:
-  currentQuestions.filter(row=>row[7]!=='poetry' && (start!==100 || row[7]!=='joe'))
+const set=start>=500?currentQuestions:currentQuestions.map(row=>row[7]==='robot'?previousTV:row)
+const questions=legacy?legacyQuestions:start>=300?set:
+  set.filter(row=>row[7]!=='poetry' && (start!==100 || row[7]!=='joe'))
 // The vote and results take two steps, without consuming a question.
 const halfway=questions.length/2
 const voteStep=start>=400?start+halfway*2:Infinity
@@ -98,6 +99,10 @@ const poll=step===voteStep||step===voteStep+1
 const reveal=step>=reviewStart||step===voteStep+1
 // Store predictions separately under -1. Players are appended in join order.
 const n=poll?-1:reveal?step-reviewStart:questionIndex(step)
+if(action==='finishClip'){
+  if(!reveal || questions[n]?.[7]!=='robot')return fail('This clip is only available during the freeze frame reveal.')
+  return new Response(decodeMedia(FINISH),{headers:{'Content-Type':'video/mp4','Cache-Control':'private, no-store'}})
+}
 const range=questions[n]?.[9]
 const optionCount=poll?(await sql('SELECT count(*) AS size FROM players WHERE room=?',code).first()).size:range ? range.max-range.min+1 : 4
 if(Date.now()>=opensAt()&&action=='pick'&&me&&step>=0&&step<end&&!reveal&&Number.isInteger(a)&&a>=0&&a<optionCount){

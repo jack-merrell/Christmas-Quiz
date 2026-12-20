@@ -161,9 +161,57 @@ function updateStart(){
   nickname.hidden=nickname.disabled=!playing
   document.querySelector('#startGame button').disabled=!playing && !state.players.length
 }
+// Keep the video mounted when votes or the host's answer count change.
+let finishURL
+async function playRace(reveal){
+  const video=document.querySelector('#race')
+  const play=document.querySelector('#racePlay')
+  const answers=document.querySelector('#raceAnswers')
+  const showAnswers=()=>{answers.hidden=false}
+  const fallback=()=>{
+    showAnswers()
+    play.hidden=false
+    play.textContent='Play clip'
+  }
+  video.onended=()=>{
+    showAnswers()
+    play.hidden=false
+    play.textContent='Replay'
+  }
+  video.onerror=fallback
+  video.onplaying=()=>{play.hidden=true}
+  async function start(){
+    play.hidden=true
+    try{
+      if(!video.src || video.error){
+        if(reveal){
+          const res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({action:'finishClip',id,code:state.code}),signal:AbortSignal.timeout(15000)})
+          if(!res.ok)throw Error()
+          const blob=await res.blob()
+          if(!video.isConnected)return
+          if(finishURL)URL.revokeObjectURL(finishURL)
+          finishURL=URL.createObjectURL(blob)
+          video.src=finishURL
+        }else video.src='/race.mp4'
+      }
+      if(video.ended)video.currentTime=0
+      await video.play()
+    }catch{fallback()}
+  }
+  play.onclick=start
+  // A stalled connection must never trap the host on this question.
+  const timeout=setTimeout(()=>{if(video.isConnected && video.paused && !video.ended)fallback();else showAnswers()},25000)
+  video.addEventListener('ended',()=>clearTimeout(timeout),{once:true})
+  await start()
+}
 let introTimer
 function render(){
 clearTimeout(introTimer)
+if(finishURL && !(state.photo==='robot' && state.reveal)){
+  URL.revokeObjectURL(finishURL)
+  finishURL=null
+}
 document.body.classList.toggle('playing',state.step>=0)
 const {step,host,players,code,name,scores,category,title,choice,correct,options,answered}=state
 if(step===-1){
@@ -191,11 +239,26 @@ const existingVideo=main.querySelector('video')
 const nextLabel=reveal
   ? (number===total?'Show final scores':'Reveal answer '+(number+1))
   : (number===total?'Reveal answer 1':'Next question')
-panel(`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${prompt}</h3>${photo==='poetry'?`<blockquote class="verse">${verse}</blockquote>
-<div class="poetry-scene"><img class="reader" src="/photos/poetry.jpg" alt="${alt}"><img class="boat" alt="The Owl and the Pussycat in a pea-green boat" src="data:image/png;base64,BOATIMAGE"></div>`:photo==="joe"?'<div class="pudding-scene"><div id="clip"></div><img class="puddings" alt="" src="data:image/png;base64,PUDDINGIMAGE"></div>':photo?`<img class="clue" src="/photos/${photo}.jpg" alt="${alt}">`:""}
-${state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${!state.name||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
+const controls=`${state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${!state.name||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
 ${host?`<p id="answered">${answered} of ${players.length} answered</p><button class="primary" onclick="advance()">${nextLabel}</button>`:''}
-${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</div>':''}`,true)
+${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</div>':''}`
+const heading=`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${prompt}</h3>`
+if(photo==='robot'){
+  const race=main.querySelector('#raceAnswers')
+  if(race){
+    race.innerHTML=controls
+    return
+  }
+  panel(`${heading}<div class="race-scene">
+    <video id="race" muted playsinline webkit-playsinline poster="/photos/robot.jpg" aria-label="${reveal?'Race finish':alt}"></video>
+    <button type="button" id="racePlay" hidden>Play clip</button>
+  </div><div id="raceAnswers" hidden>${controls}</div>`,true)
+  playRace(reveal)
+  return
+}
+panel(`${heading}${photo==='poetry'?`<blockquote class="verse">${verse}</blockquote>
+<div class="poetry-scene"><img class="reader" src="/photos/poetry.jpg" alt="${alt}"><img class="boat" alt="The Owl and the Pussycat in a pea-green boat" src="data:image/png;base64,BOATIMAGE"></div>`:photo==="joe"?'<div class="pudding-scene"><div id="clip"></div><img class="puddings" alt="" src="data:image/png;base64,PUDDINGIMAGE"></div>':photo?`<img class="clue" src="/photos/${photo}.jpg" alt="${alt}">`:""}
+${controls}`,true)
 if(photo==='joe'){
   const video=existingVideo||document.createElement('video')
   if(!existingVideo){

@@ -151,6 +151,10 @@ main:has(.host-lobby){padding-block:22px 30px;grid-template-columns:minmax(0,1fr
  .host-lobby h2{font-size:25px;gap:5px}
  .host-lobby a{font-size:14px;gap:2px}
 }
+.race-scene{position:relative;width:min(100%,52svh,500px);margin:0 auto 18px}
+#race{display:block;width:100%;aspect-ratio:16/9;background:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:2px 3px var(--ink)}
+#racePlay{position:absolute;right:10px;bottom:10px;width:auto;font-size:14px;background:var(--yellow);padding:8px 13px;box-shadow:0 2px var(--ink);border-radius:22px}
+#racePlay[hidden]{display:none}
 </style></head><body>
 <main></main><button id="enableMusic" hidden>Tap to play music</button><div role="status" id="msg"></div>
 <template id="home"><div class="home">

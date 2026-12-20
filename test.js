@@ -27,6 +27,15 @@ assert.ok(Buffer.from(await clip.arrayBuffer()).equals(fs.readFileSync('joe.mp4'
 const range=await handle(new Request('http://local/joe.mp4',{headers:{Range:'bytes=0-1'}}))
 assert.equal(range.status,206)
 assert.equal((await range.arrayBuffer()).byteLength,2)
+assert.equal(qs[13][0],'Freeze Frame')
+assert.equal(qs[13][2],2)
+assert.equal(qs[13][5],'Crash into a wall')
+const hint=await handle(new Request('http://local/race.mp4'))
+assert.ok(Buffer.from(await hint.arrayBuffer()).equals(fs.readFileSync('race-Hint.mp4')))
+async function finishClip(id){
+  return handle(new Request('http://local/api',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({code,id,action:'finishClip'})}))
+}
 const realNow=Date.now
 let state=await call(h,'next')
 for(const [i,[,title,c]] of qs.entries()){
@@ -47,6 +56,7 @@ assert.equal(photo.headers.get('content-type'),'image/jpeg')
 assert.equal(Buffer.from(await photo.arrayBuffer()).readUInt16BE(0),0xffd8)
 assert.equal(state.correct,undefined)
 assert.equal(state.reveal,false)
+if(i===13)assert.equal((await finishClip(p)).status,400)
 if(i===5){
 assert.match(title,/Devil Woman/)
 assert.ok(state.musicStart>Date.now())
@@ -111,6 +121,13 @@ assert.equal(state.reveal,true)
 assert.equal(state.musicStart,null)
 assert.equal(state.photo,qs[i][7])
 assert.equal(state.correct,c)
+if(i===13){
+  for(const who of [h,p]){
+    const finish=await finishClip(who)
+    assert.equal(finish.headers.get('content-type'),'video/mp4')
+    assert.ok(Buffer.from(await finish.arrayBuffer()).equals(fs.readFileSync('race-Answer.mp4')))
+  }
+}else assert.equal((await finishClip(h)).status,400)
 assert.equal(state.scores,undefined)
 assert.equal((await call(p,'read')).choice,c)
 const wrong=await call(q,'pick',state.step,c)
@@ -196,7 +213,7 @@ for(const host of [true,false]){
     title:qs[5][1],category:'Music',options:qs[5].slice(3,7)}
   let clock=host?5000:2000,finish
   runInNewContext(app.slice(app.indexOf('function panel'),app.indexOf('function joinForm'))+
-    app.slice(app.indexOf('let introTimer'),app.indexOf('const room=new URLSearch'))+';render()',{
+    app.slice(app.indexOf('let finishURL'),app.indexOf('const room=new URLSearch'))+';render()',{
     main,state:cue,document:{body:{classList:{toggle(){}}}},performance:{now:()=>clock},
     offset:6000-clock,clearTimeout(){},setTimeout(fn,delay){assert.equal(delay,10500);finish=fn}
   })
