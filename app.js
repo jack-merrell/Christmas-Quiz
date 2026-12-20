@@ -252,7 +252,7 @@ if(photo==='robot'){
   panel(`${heading}<div class="race-scene">
     <video id="race" muted playsinline webkit-playsinline poster="/photos/robot.jpg" aria-label="${reveal?'Race finish':alt}"></video>
     <button type="button" id="racePlay" hidden>Play clip</button>
-  </div><div id="raceAnswers" hidden>${controls}</div>`,true)
+  </div><div id="raceAnswers"${reveal?' hidden':''}>${controls}</div>`,true)
   playRace(reveal)
   return
 }
