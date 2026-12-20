@@ -17,30 +17,40 @@ if(!/^\d{6}$/.test(code))return fail('Enter a six-digit room code.')
 const room=await sql('SELECT * FROM rooms WHERE code=? AND created>?',code,cutoff).first()
 if(!room)return fail('Room not found. Check the code or ask your host.')
 const host=room.host===id
+// Keep existing rooms' question IDs and finished state. Review starts after those IDs.
 const end=questions.length*2
+const reviewStart=end+1
+function nextStep(current){
+if(current===-1)return 0
+if(current>=reviewStart)return current===reviewStart+questions.length-1?end:current+1
+const next=2*(Math.floor(current/2)+1)
+return next===end?reviewStart:next
+}
 if(action=='join'&&!host){
-if(room.step>=end)return fail('This quiz has finished.')
+if(room.step>=end)return fail('This quiz is closed to new players.')
 name=String(name||'').trim()
 if(!name||name.length>22)return fail('Enter a name up to 22 characters.')
 await sql('INSERT OR IGNORE INTO players VALUES(?,?,?)',code,id,name).run()
 }
 const me=host?null:await sql('SELECT name FROM players WHERE room=? AND id=?',code,id).first()
 if(!host&&!me)return fail(action=='join'?'That name is taken. Try another.':'Join the room to play.')
-if(action=='next'&&host&&step===room.step&&step<end){
-const result=await sql('UPDATE rooms SET step=step+1 WHERE code=? AND step=? AND EXISTS(SELECT 1 FROM players WHERE room=?)',code,step,code).run()
-if(result.meta.changes)room.step++
+if(action=='next'&&host&&step===room.step&&step!==end){
+const next=nextStep(step)
+const result=await sql('UPDATE rooms SET step=? WHERE code=? AND step=? AND EXISTS(SELECT 1 FROM players WHERE room=?)',next,code,step,code).run()
+if(result.meta.changes)room.step=next
 }
 step=room.step
-const n=Math.floor(step/2), reveal=step%2===1
+const reveal=step>=reviewStart
+const n=reveal?step-reviewStart:Math.floor(step/2)
 if(action=='pick'&&me&&step>=0&&step<end&&!reveal&&Number.isInteger(a)&&a>=0&&a<4){
 const submitted=Number(req.headers.get('x-step'))
 if(submitted===step)await sql('INSERT OR IGNORE INTO picks SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM rooms WHERE code=? AND step=?)',code,id,n,a,code,step).run()
 }
 const {results}=await sql('SELECT players.name,players.id,picks.a FROM players LEFT JOIN picks ON players.id=picks.id AND players.room=picks.room AND picks.n=? WHERE players.room=?',n,code).all()
 const state={code,host,step,name:me?.name,players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
-if(step>=0&&step<end){
+if(step>=0&&step!==end){
 const [category,title,correct,...options]=questions[n]
-Object.assign(state,{category,title,options,correct:reveal?correct:undefined})
+Object.assign(state,{number:n+1,total:questions.length,reveal,category,title,options,correct:reveal?correct:undefined})
 }
 if(step===end){
 const {results:picks}=await sql('SELECT * FROM picks WHERE room=?',code).all()

@@ -37,7 +37,7 @@ if(action==='read'){state=null;joinForm(data.code);if(s.error.startsWith('Join')
 toast(s.error);return
 }
 if(JSON.stringify(state)===JSON.stringify(s))return
-if(state&&state.step!==s.step){tone(s.step%2?770:620);window.scrollTo(0,0)}
+if(state&&state.step!==s.step){tone(s.reveal?770:620);window.scrollTo(0,0)}
 state=s
 history.replaceState(null,'','/?room='+s.code)
 render()
@@ -46,7 +46,7 @@ finally{if(seq===serial)busy=false}
 }
 async function copyLink(){try{await navigator.clipboard.writeText(location.href);toast('Invite link copied')}catch{prompt('Copy this invite link',location.href)}}
 function advance(){
-if(state.step%2===0&&state.answered<state.players.length&&!confirm('Some players haven’t answered yet. Reveal anyway?'))return
+if(state.step>=0&&!state.reveal&&state.answered<state.players.length&&!confirm('Some players haven’t answered yet. Close this question anyway?'))return
 act('next')
 }
 function render(){
@@ -64,11 +64,14 @@ if(scores){
 panel(`<div class="tag">Final scores · out of 20</div><h2>Leaderboard</h2><p>${scores.filter(p=>p.score===scores[0].score).map(p=>escapeName(p.name)).join(' & ')} ${scores[1]?.score===scores[0].score?'tie for first!':'wins!'}</p>${scores.map(p=>`<div class="row"><span>${scores.findIndex(x=>x.score===p.score)+1}. ${escapeName(p.name)}${name===p.name?' (you)':''}</span><b>${p.score} / 20</b></div>`).join('')}<button class="gold" onclick="location.href='/'">Back to home</button>`)
 return
 }
-const reveal=step%2===1
-panel(`<div class="tag">${category} · Question ${Math.floor(step/2)+1} of 20</div><h3>${title}</h3>${Math.floor(step/2)===1?document.querySelector("#photo").innerHTML:""}
+const {reveal,number,total}=state
+const nextLabel=reveal
+  ? (number===total?'Show final scores':'Reveal answer '+(number+1))
+  : (number===total?'Reveal answer 1':'Next question')
+panel(`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${title}</h3>${number===2?document.querySelector("#photo").innerHTML:""}
 ${options.map((v,i)=>`<button class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${host||reveal||choice!=null?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
-<p>${host?answered+' of '+players.length+' answered':reveal?(choice===correct?'Correct!':choice==null?'Time’s up!':'Not this time!'):(choice==null?'Tap once to lock in your answer.':'Answer locked in. Waiting for the reveal…')}</p>
-${host?`<button class="primary" onclick="advance()">${step===39?'Show final scores':reveal?'Next question':'Reveal answer'}</button>`:reveal?'Waiting for the host…':''}
+<p>${host?answered+' of '+players.length+' answered':reveal?(choice===correct?'Correct!':choice==null?'No answer submitted.':'Not this time!'):(choice==null?'Tap once to lock in your answer.':'Answer locked in. Waiting for the host…')}</p>
+${host?`<button class="primary" onclick="advance()">${nextLabel}</button>`:reveal?'Waiting for the host…':''}
 <div style="margin-top:23px;font-size:14px">Room ${code} · ${host?'Host':escapeName(name)}</div>`,true)
 }
 const room=new URLSearchParams(location.search).get('room')
