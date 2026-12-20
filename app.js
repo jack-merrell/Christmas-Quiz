@@ -166,15 +166,11 @@ let finishURL
 async function playRace(reveal){
   const video=document.querySelector('#race')
   const play=document.querySelector('#racePlay')
-  const answers=document.querySelector('#raceAnswers')
-  const showAnswers=()=>{answers.hidden=false}
   const fallback=()=>{
-    showAnswers()
     play.hidden=false
     play.textContent='Play clip'
   }
   video.onended=()=>{
-    showAnswers()
     play.hidden=false
     play.textContent='Replay'
   }
@@ -200,8 +196,8 @@ async function playRace(reveal){
     }catch{fallback()}
   }
   play.onclick=start
-  // A stalled connection must never trap the host on this question.
-  const timeout=setTimeout(()=>{if(video.isConnected && video.paused && !video.ended)fallback();else showAnswers()},25000)
+  // Offer a manual retry if playback stalls.
+  const timeout=setTimeout(()=>{if(video.isConnected && video.paused && !video.ended)fallback()},25000)
   video.addEventListener('ended',()=>clearTimeout(timeout),{once:true})
   await start()
 }
@@ -252,7 +248,7 @@ if(photo==='robot'){
   panel(`${heading}<div class="race-scene">
     <video id="race" muted playsinline webkit-playsinline poster="/photos/robot.jpg" aria-label="${reveal?'Race finish':alt}"></video>
     <button type="button" id="racePlay" hidden>Play clip</button>
-  </div><div id="raceAnswers"${reveal?' hidden':''}>${controls}</div>`,true)
+  </div><div id="raceAnswers">${controls}</div>`,true)
   playRace(reveal)
   return
 }
