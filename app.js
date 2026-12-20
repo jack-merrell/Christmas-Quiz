@@ -98,7 +98,9 @@ function renderPoll(){
     ${list}
     ${host?`${reveal?'':`<p>${answered} of ${players.length} voted</p>`}<button class="primary" onclick="advance()">${reveal?'Continue to question '+resume:'Reveal results'}</button>`:''}`,true)
 }
+let introTimer
 function render(){
+clearTimeout(introTimer)
 document.body.classList.toggle('playing',state.step>=0)
 const {step,host,players,code,name,scores,category,title,choice,correct,options,answered}=state
 if(step===-1){
@@ -109,6 +111,14 @@ invite=`<div style="margin:16px auto 0">${qr.createSvgTag(4,12)}</div><button cl
 }
 panel(`<div class="tag">${host?'Host lobby':'You’re in, '+escapeName(name)+'!'}</div><div class="lobby-code">Room code <strong>${code}</strong></div>${invite}<p>Players (${players.length})</p>${players.map(p=>'<span class="chip">'+escapeName(p)+'</span>').join('')||'Waiting for players…'}${host?`<button class="primary" onclick="advance()" ${players.length?'':'disabled style="opacity:.55"'}>Start quiz</button>`:'<p>Waiting for the host to start…</p>'}<button class="small" onclick="location.href='/'">Home</button>`)
 return
+}
+const remaining=state.opensAt-(performance.now()+offset)
+if(remaining>0){
+  const cue=state.musicStart
+  introTimer=setTimeout(()=>{if(state?.musicStart===cue)render()},Math.ceil(remaining))
+  panel(`<div class="tag">Music · Question ${state.number} of ${state.total}</div>
+    <div class="music-note" aria-hidden="true">♫</div><h3>Listen closely…</h3>`,true)
+  return
 }
 if(state.poll)return renderPoll()
 if(scores){

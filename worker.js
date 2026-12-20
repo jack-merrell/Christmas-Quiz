@@ -78,7 +78,8 @@ if(!host&&!me)return fail(action=='join'?'That name is taken. Try another.':'Joi
 if(action==='audio'){
 return new Response(decodeMedia(TRACK),{headers:{'Content-Type':'audio/mpeg','Cache-Control':'private, no-store'}})
 }
-if(action=='next'&&host&&step===room.step&&step!==end){
+const opensAt=()=>room.music_start ? room.music_start+8000 : 0
+if(Date.now()>=opensAt()&&action=='next'&&host&&step===room.step&&step!==end){
 const next=nextStep(step)
 const musicStart=next<end && next!==voteStep && next!==voteStep+1 && questions[questionIndex(next)]?.[1].includes('Devil Woman') ? Date.now()+2500 : null
 const result=await sql('UPDATE rooms SET step=?,music_start=? WHERE code=? AND step=? AND EXISTS(SELECT 1 FROM players WHERE room=?)',next,musicStart,code,step,code).run()
@@ -91,12 +92,12 @@ const reveal=step>=reviewStart||step===voteStep+1
 const n=poll?-1:reveal?step-reviewStart:questionIndex(step)
 const range=questions[n]?.[9]
 const optionCount=poll?(await sql('SELECT count(*) AS size FROM players WHERE room=?',code).first()).size:range ? range.max-range.min+1 : 4
-if(action=='pick'&&me&&step>=0&&step<end&&!reveal&&Number.isInteger(a)&&a>=0&&a<optionCount){
+if(Date.now()>=opensAt()&&action=='pick'&&me&&step>=0&&step<end&&!reveal&&Number.isInteger(a)&&a>=0&&a<optionCount){
 const submitted=req.headers.get('x-step')
 if(submitted===String(step))await sql('INSERT OR REPLACE INTO picks SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM rooms WHERE code=? AND step=?)',code,id,n,a,code,step).run()
 }
 const {results}=await sql('SELECT players.name,players.id,picks.a FROM players LEFT JOIN picks ON players.id=picks.id AND players.room=picks.room AND picks.n=? WHERE players.room=? ORDER BY players.rowid',n,code).all()
-const state={serverTime:Date.now(),code,host,step,musicStart:room.music_start,total:questions.length,name:me?.name,players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
+const state={serverTime:Date.now(),code,host,step,musicStart:room.music_start,opensAt:opensAt(),total:questions.length,name:me?.name,players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
 if(poll){
   Object.assign(state,{poll:true,reveal,resume:halfway+1})
   if(reveal){

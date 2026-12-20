@@ -20,13 +20,14 @@ assert.ok(Number.isFinite(await (await handle(new Request('http://local/clock'))
 assert.equal(qs.length,20)
 assert.equal(qs[3][0],'Poetry')
 assert.equal(qs[3][2],2)
-assert.deepEqual(qs[3].slice(3,7),['Bramble-Bush','Crumpet-Tree','Bong-Tree','Dong-Tree'])
+assert.deepEqual(qs[3].slice(3,7),['Bramble-Bush','Crumpet-Tree','Bong-Tree','Mulberry-Tree'])
 assert.equal(qs[1][3+qs[1][2]],'At least 4 inches')
 const clip=await handle(new Request('http://local/joe.mp4'))
 assert.ok(Buffer.from(await clip.arrayBuffer()).equals(fs.readFileSync('joe.mp4')))
 const range=await handle(new Request('http://local/joe.mp4',{headers:{Range:'bytes=0-1'}}))
 assert.equal(range.status,206)
 assert.equal((await range.arrayBuffer()).byteLength,2)
+const realNow=Date.now
 let state=await call(h,'next')
 for(const [i,[,title,c]] of qs.entries()){
 const {step}=state
@@ -50,6 +51,12 @@ if(i===5){
 assert.match(title,/Devil Woman/)
 assert.ok(state.musicStart>Date.now())
 assert.equal((await call(q,'read')).musicStart,state.musicStart)
+assert.equal(state.opensAt,state.musicStart+8000)
+Date.now=()=>state.opensAt-1
+assert.equal((await call(p,'pick',step,c)).answered,0)
+assert.equal((await call(h,'next',step)).step,step)
+const opens=state.opensAt
+Date.now=()=>opens
 }else assert.equal(state.musicStart,null)
 assert.equal((await call(p,'next',step)).step,step)
 const s=await call(p,'pick',step,c)
@@ -63,6 +70,7 @@ await call(q,'pick',step,c)
 await call(q,'pick',step,i===1?4:(c+1)%4)
 assert.equal((await call(h,'read')).answered,2)
 state=await call(h,'next',step)
+if(i===5)Date.now=realNow
 const late=await call(p,'pick',step,(c+1)%4)
 if(!state.reveal)assert.equal(late.choice,null)
 if(i===9){
@@ -119,7 +127,11 @@ console.log(`Passed ${qs.length} questions, ${qs.length} reveals and final score
 code=(await call(h,'create')).code
 await call(q,'join')
 state=await call(h,'next')
-for(let i=0;i<10;i++)state=await call(h,'next',state.step)
+for(let i=0;i<10;i++){
+  if(state.opensAt)Date.now=()=>state.opensAt
+  state=await call(h,'next',state.step)
+  Date.now=realNow
+}
 await call(q,'pick',state.step,0)
 await call(p,'join')
 const tied=await call(h,'next',state.step)
@@ -153,7 +165,7 @@ for(const host of [true,false]){
     unlockMusic()
     await Promise.resolve()
     assert.ok(player.paused)
-    state={...state,musicStart:8500,number:5}
+    state={...state,musicStart:8500,number:6}
     syncMusic()
     await Promise.resolve();await Promise.resolve()
     if(!host){
@@ -175,3 +187,24 @@ for(const host of [true,false]){
   assert.equal(plays,host?3:2)
 }
 console.log('Passed shared host/player timing, blocked playback, late join and stop')
+
+// A shared deadline reveals the same question without restarting the track.
+const app=fs.readFileSync('app.js','utf8')
+for(const host of [true,false]){
+  const main={querySelector:()=>null}
+  const cue={host,players:['A'],number:6,total:20,step:410,musicStart:8500,opensAt:16500,
+    title:qs[5][1],category:'Music',options:qs[5].slice(3,7)}
+  let clock=host?5000:2000,finish
+  runInNewContext(app.slice(app.indexOf('function panel'),app.indexOf('function joinForm'))+
+    app.slice(app.indexOf('let introTimer'),app.indexOf('const room=new URLSearch'))+';render()',{
+    main,state:cue,document:{body:{classList:{toggle(){}}}},performance:{now:()=>clock},
+    offset:6000-clock,clearTimeout(){},setTimeout(fn,delay){assert.equal(delay,10500);finish=fn}
+  })
+  assert.match(main.innerHTML,/music-note/)
+  assert.doesNotMatch(main.innerHTML,/Devil Woman|Grand Theft Auto|Next question/)
+  clock+=10500
+  finish()
+  assert.match(main.innerHTML,/Devil Woman/)
+  assert.match(main.innerHTML,/Grand Theft Auto VI/)
+}
+console.log('Passed music intro for host and player')
