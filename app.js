@@ -67,9 +67,8 @@ const nextLabel=reveal
   ? (number===total?'Show final scores':'Reveal answer '+(number+1))
   : (number===total?'Reveal answer 1':'Next question')
 panel(`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${title}</h3>${number===2?document.querySelector("#photo").innerHTML:""}
-${options.map((v,i)=>`<button class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${host||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
-<p>${host?answered+' of '+players.length+' answered':reveal?(choice===correct?'Correct!':choice==null?'No answer submitted.':'Not this time!'):(choice==null?'Tap an answer to select it.':'Saved. You can change your answer until the host moves on.')}</p>
-${host?`<button class="primary" onclick="advance()">${nextLabel}</button>`:reveal?'Waiting for the host…':''}
+${options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${host||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
+${host?`<p>${answered} of ${players.length} answered</p><button class="primary" onclick="advance()">${nextLabel}</button>`:''}
 ${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</div>':''}`,true)
 }
 const room=new URLSearchParams(location.search).get('room')
