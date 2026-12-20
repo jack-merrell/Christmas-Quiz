@@ -36,7 +36,7 @@ export default [
   ["Film", "A museum opened near Salzburg this year to celebrate a film that flopped in Austria when it first came out. Which film?",
     2, "Amadeus", "The Third Man", "The Sound of Music", "The Piano Teacher",
     25, "Scenes from the four films, in answer order"],
-  ["Travel", "Despite co-hosting the World Cup, the US expected fewer overseas visitors this year. Which country sent slightly more visitors in the first nine months?",
+  ["Travel", "Despite co-hosting the World Cup, the US expected fewer overseas visitors in 2026. Which country sent slightly more visitors to the US in the first nine months of 2026 than in the same period in 2025?",
     0, "Japan", "UK", "Brazil", "Italy",
     26, "Travellers walking through an airport terminal"],
   ["Freeze Frame", "At the World Humanoid Robot Games in Beijing, what did the white robot do next?",
