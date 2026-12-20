@@ -81,11 +81,26 @@ h1 .jack{font-size:.51em;margin-bottom:.28em}
 }
 #enableMusic{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:5;background:var(--yellow);font-size:16px;padding:10px 16px;white-space:nowrap}
 #enableMusic[hidden]{display:none}
+.measure{margin:20px auto 6px;max-width:430px;--handle:var(--yellow)}
+.measure output{display:block;font-size:1.25rem;font-weight:900}
+.measure.solution{--handle:#83ebb3}
+#height{appearance:none;-webkit-appearance:none;display:block;width:100%;height:48px;margin:5px 0 0;padding:0;border:0;background:transparent;cursor:pointer;opacity:1}
+#height:disabled{cursor:default}
+#height::-webkit-slider-runnable-track{height:10px;border:2px solid var(--ink);border-radius:8px;background:#ded3ff}
+#height::-moz-range-track{height:6px;border:2px solid var(--ink);border-radius:8px;background:#ded3ff}
+#height::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:32px;height:32px;margin-top:-13px;background:white;border:3px solid var(--ink);border-radius:50%;box-shadow:0 3px var(--ink)}
+#height::-moz-range-thumb{width:26px;height:26px;background:white;border:3px solid var(--ink);border-radius:50%;box-shadow:0 3px var(--ink)}
+#height.chosen::-webkit-slider-thumb{background:var(--handle)}
+#height.chosen::-moz-range-thumb{background:var(--handle)}
+#height:disabled:not(.chosen)::-webkit-slider-thumb{visibility:hidden}
+#height:disabled:not(.chosen)::-moz-range-thumb{visibility:hidden}
+.ticks{display:flex;justify-content:space-between;margin:0 16px 10px;font-weight:850}
+.ticks span{width:0;display:flex;justify-content:center}
 </style></head><body>
 <header>
 <nav><button onclick="document.querySelector('dialog').showModal()"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 16v2"/></svg>How to play</button></nav></header>
 <main></main><button id="enableMusic" hidden>Tap to play music</button><div role="status" id="msg"></div>
-<dialog><h2>How to play</h2><p><b>1. Host a game.</b> One person creates a room and shares its QR code or link. Keep the host tab handy.</p><p><b>2. Join on your phone.</b> Enter a nickname. Tap an answer to select it. You can change it until the host moves on. There’s no timer.</p><p><b>3. Reveal together.</b> The host advances through all the questions, then reveals the answers one at a time. Each correct pick earns one point. Scores stay secret until the host shows the final leaderboard.</p><form method="dialog"><button class="primary">Got it</button></form></dialog>
+<dialog><h2>How to play</h2><p><b>1. Host a game.</b> One person creates a room and shares its QR code or link. Keep the host tab handy.</p><p><b>2. Join on your phone.</b> Enter a nickname. Tap an answer or drag the slider. You can change it until the host moves on. There’s no timer.</p><p><b>3. Reveal together.</b> The host advances through all the questions, then reveals the answers one at a time. Each correct pick earns one point. Scores stay secret until the host shows the final leaderboard.</p><form method="dialog"><button class="primary">Got it</button></form></dialog>
 <template id="home"><div class="home">
 <div class="poster">
 <svg class="art star" viewBox="0 0 220 230" stroke="#191627" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none">

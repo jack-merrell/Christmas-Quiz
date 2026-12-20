@@ -29,6 +29,13 @@ toast(s.error);return
 }
 if(JSON.stringify(state)===JSON.stringify(s))return
 if(state&&state.step!==s.step){window.scrollTo(0,0)}
+// Preserve the thumb, keyboard focus and video while other players answer.
+if(s.range && !s.host && !s.reveal && state?.step===s.step && state.code===s.code && document.querySelector('#height')){
+  state=s
+  const input=document.querySelector('#height')
+  if(!queued && !input.matches(':active') && s.choice!=null)showHeight(input,s.range.min+s.choice)
+  return
+}
 state=s
 syncMusic()
 history.replaceState(null,'','/?room='+s.code)
@@ -47,6 +54,34 @@ async function copyLink(){try{await navigator.clipboard.writeText(location.href)
 function advance(){
 if(state.step>=0&&!state.reveal&&state.answered<state.players.length&&!confirm('Some players haven’t answered yet. Close this question anyway?'))return
 act('next')
+}
+function showHeight(input,value){
+  input.value=value
+  const label=value+' '+state.range.unit
+  input.setAttribute('aria-valuetext',label)
+  document.querySelector('#heightValue').textContent=label
+  input.classList.add('chosen')
+}
+function chooseHeight(input){
+  if(state.host || state.reveal || !state.range)return
+  const value=Number(input.value)
+  showHeight(input,value)
+  act('pick',{a:value-state.range.min})
+}
+function heightControl(){
+  const {host,choice,correct,reveal,range:{min,max,unit}}=state
+  const value=min+(reveal?correct:choice??0)
+  const label=reveal?'Correct answer · '+value+' '+unit:
+    host?min+'–'+max+' '+unit:choice==null?'Choose a height':value+' '+unit
+  const ticks=Array.from({length:max-min+1},(_,i)=>`<span>${min+i}</span>`).join('')
+  return `<div class="measure ${reveal?'solution':''}">
+    <output id="heightValue" for="height">${label}</output>
+    <input type="range" id="height" aria-label="Minimum height in inches" aria-valuetext="${label}"
+      class="${reveal||choice!=null?'chosen':''}" min="${min}" max="${max}" step="1" value="${value}"
+      ${host||reveal?'disabled':''} oninput="chooseHeight(this)" onclick="if(!this.classList.contains('chosen'))chooseHeight(this)">
+    <div class="ticks" aria-hidden="true">${ticks}</div>
+    ${reveal&&!host?`<div class="chip">${choice==null?'No answer':'Your answer · '+(choice+min)+' '+unit+(choice===correct?' ✓':' ✕')}</div>`:''}
+  </div>`
 }
 function render(){
 document.body.classList.toggle('playing',state.step>=0)
@@ -71,7 +106,7 @@ const nextLabel=reveal
   ? (number===total?'Show final scores':'Reveal answer '+(number+1))
   : (number===total?'Reveal answer 1':'Next question')
 panel(`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${title}</h3>${photo==="joe"?'<div id="clip"></div>':photo?`<img class="clue" src="/photos/${photo}.jpg" alt="${alt}">`:""}
-${options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${host||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
+${state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${host||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
 ${host?`<p>${answered} of ${players.length} answered</p><button class="primary" onclick="advance()">${nextLabel}</button>`:''}
 ${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</div>':''}`,true)
 if(photo==='joe'){

@@ -80,7 +80,9 @@ if(result.meta.changes)Object.assign(room,{step:next,music_start:musicStart})
 step=room.step
 const reveal=step>=reviewStart
 const n=reveal?step-reviewStart:Math.floor((step-start)/2)
-if(action=='pick'&&me&&step>=0&&step<end&&!reveal&&Number.isInteger(a)&&a>=0&&a<4){
+const range=questions[n]?.[9]
+const optionCount=range ? range.max-range.min+1 : 4
+if(action=='pick'&&me&&step>=0&&step<end&&!reveal&&Number.isInteger(a)&&a>=0&&a<optionCount){
 const submitted=req.headers.get('x-step')
 if(submitted===String(step))await sql('INSERT OR REPLACE INTO picks SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM rooms WHERE code=? AND step=?)',code,id,n,a,code,step).run()
 }
@@ -88,7 +90,8 @@ const {results}=await sql('SELECT players.name,players.id,picks.a FROM players L
 const state={serverTime:Date.now(),code,host,step,musicStart:room.music_start,total:questions.length,name:me?.name,players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
 if(step>=0&&step!==end){
 const [category,title,correct,A,B,C,D,photo,alt]=questions[n]
-const options=[A,B,C,D]
+const options=range ? Array.from({length:optionCount},(_,i)=> (range.min+i)+' '+range.unit) : [A,B,C,D]
+if(range)state.range=range
 if(photo)Object.assign(state,{photo,alt})
 if(legacy&&n===1)Object.assign(state,{photo:'legacy',alt:'Joni Mitchell beside an American flag'})
 Object.assign(state,{number:n+1,reveal,category,title,options,correct:reveal?correct:undefined})
