@@ -1,6 +1,13 @@
-import questions from './questions.js'
 export default {async fetch(req,{DB}){
 const url=new URL(req.url)
+const image=url.pathname.match(/^\/photos\/(legacy|[0-9]+)\.jpg$/)
+if(image){
+const src=PHOTOS[image[1]]
+if(!src)return new Response('Not found',{status:404})
+return new Response(Uint8Array.from(atob(src),c=>c.charCodeAt(0)),{
+  headers:{'Content-Type':'image/jpeg','Cache-Control':'public, max-age=86400'}
+})
+}
 if(url.pathname!='/api')return new Response(PAGE,{headers:{'Content-Type':'text/html;charset=utf-8'}})
 const send=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}})
 const fail=error=>send({error},400)
@@ -17,13 +24,17 @@ if(!/^\d{6}$/.test(code))return fail('Enter a six-digit room code.')
 const room=await sql('SELECT * FROM rooms WHERE code=? AND created>?',code,cutoff).first()
 if(!room)return fail('Room not found. Check the code or ask your host.')
 const host=room.host===id
-// Keep existing rooms' question IDs and finished state. Review starts after those IDs.
-const end=questions.length*2
+// Steps 0–60 belong to games already running the previous 20-question set.
+// A lobby starts the new set at 100 so old picks always use their original key.
+const legacy=room.step>=0 && room.step<100
+const questions=legacy?legacyQuestions:currentQuestions
+const start=legacy?0:100
+const end=start+questions.length*2
 const reviewStart=end+1
 function nextStep(current){
-if(current===-1)return 0
+if(current===-1)return start
 if(current>=reviewStart)return current===reviewStart+questions.length-1?end:current+1
-const next=2*(Math.floor(current/2)+1)
+const next=current+2
 return next===end?reviewStart:next
 }
 if(action=='join'&&!host){
@@ -41,16 +52,19 @@ if(result.meta.changes)room.step=next
 }
 step=room.step
 const reveal=step>=reviewStart
-const n=reveal?step-reviewStart:Math.floor(step/2)
+const n=reveal?step-reviewStart:Math.floor((step-start)/2)
 if(action=='pick'&&me&&step>=0&&step<end&&!reveal&&Number.isInteger(a)&&a>=0&&a<4){
 const submitted=req.headers.get('x-step')
 if(submitted===String(step))await sql('INSERT OR REPLACE INTO picks SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM rooms WHERE code=? AND step=?)',code,id,n,a,code,step).run()
 }
 const {results}=await sql('SELECT players.name,players.id,picks.a FROM players LEFT JOIN picks ON players.id=picks.id AND players.room=picks.room AND picks.n=? WHERE players.room=?',n,code).all()
-const state={code,host,step,name:me?.name,players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
+const state={code,host,step,total:questions.length,name:me?.name,players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
 if(step>=0&&step!==end){
-const [category,title,correct,...options]=questions[n]
-Object.assign(state,{number:n+1,total:questions.length,reveal,category,title,options,correct:reveal?correct:undefined})
+const [category,title,correct,A,B,C,D,photo,alt]=questions[n]
+const options=[A,B,C,D]
+if(photo)Object.assign(state,{photo,alt})
+if(legacy&&n===1)Object.assign(state,{photo:'legacy',alt:'Joni Mitchell beside an American flag'})
+Object.assign(state,{number:n+1,reveal,category,title,options,correct:reveal?correct:undefined})
 }
 if(step===end){
 const {results:picks}=await sql('SELECT * FROM picks WHERE room=?',code).all()

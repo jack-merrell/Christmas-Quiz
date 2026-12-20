@@ -59,14 +59,14 @@ panel(`<div class="tag">${host?'Host lobby':'You’re in, '+escapeName(name)+'!'
 return
 }
 if(scores){
-panel(`<div class="tag">Final scores · out of 20</div><h2>Leaderboard</h2><p>${scores.filter(p=>p.score===scores[0].score).map(p=>escapeName(p.name)).join(' & ')} ${scores[1]?.score===scores[0].score?'tie for first!':'wins!'}</p>${scores.map(p=>`<div class="row"><span>${scores.findIndex(x=>x.score===p.score)+1}. ${escapeName(p.name)}${name===p.name?' (you)':''}</span><b>${p.score} / 20</b></div>`).join('')}<button class="gold" onclick="location.href='/'">Back to home</button>`)
+panel(`<div class="tag">Final scores · out of ${state.total}</div><h2>Leaderboard</h2><p>${scores.filter(p=>p.score===scores[0].score).map(p=>escapeName(p.name)).join(' & ')} ${scores[1]?.score===scores[0].score?'tie for first!':'wins!'}</p>${scores.map(p=>`<div class="row"><span>${scores.findIndex(x=>x.score===p.score)+1}. ${escapeName(p.name)}${name===p.name?' (you)':''}</span><b>${p.score} / ${state.total}</b></div>`).join('')}<button class="gold" onclick="location.href='/'">Back to home</button>`)
 return
 }
-const {reveal,number,total}=state
+const {reveal,number,total,photo,alt}=state
 const nextLabel=reveal
   ? (number===total?'Show final scores':'Reveal answer '+(number+1))
   : (number===total?'Reveal answer 1':'Next question')
-panel(`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${title}</h3>${number===2?document.querySelector("#photo").innerHTML:""}
+panel(`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${title}</h3>${photo?`<img class="clue" src="/photos/${photo}.jpg" alt="${alt}">`:""}
 ${options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${host||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
 ${host?`<p>${answered} of ${players.length} answered</p><button class="primary" onclick="advance()">${nextLabel}</button>`:''}
 ${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</div>':''}`,true)

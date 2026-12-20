@@ -68,11 +68,22 @@ h1 .jack{font-size:.51em;margin-bottom:.28em}
 }
 .playing header{display:none}
 .playing main{min-height:100svh;padding-block:28px}
+.clue{display:block;width:100%;max-width:430px;max-height:24svh;object-fit:contain;margin:0 auto}
+.playing .wide{padding:clamp(16px,3vw,30px)}
+.playing .wide h3{font-size:clamp(1.15rem,3vw,1.55rem);line-height:1.24;margin:0 auto 14px;text-wrap:balance}
+.wide button.option{margin-top:12px;padding:9px 11px}
+@media(max-width:700px),(max-height:800px){
+.playing main{padding-block:14px 21px}
+.playing .wide .tag{margin-bottom:10px}
+.wide button.option{font-size:1rem;margin-top:10px;padding:7px 10px;min-height:48px}
+.wide p{margin:14px 0 0;font-size:1rem}
+.clue{max-height:21svh}
+}
 </style></head><body>
 <header>
 <nav><button onclick="document.querySelector('dialog').showModal()"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 16v2"/></svg>How to play</button></nav></header>
 <main></main><div role="status" id="msg"></div>
-<dialog><h2>How to play</h2><p><b>1. Host a game.</b> One person creates a room and shares its QR code or link. Keep the host tab handy.</p><p><b>2. Join on your phone.</b> Enter a nickname. Tap an answer to select it. You can change it until the host moves on. There’s no timer.</p><p><b>3. Reveal together.</b> The host advances through all 20 questions, then reveals the answers one at a time. Each correct pick earns one point. Scores stay secret until the host shows the final leaderboard.</p><form method="dialog"><button class="primary">Got it</button></form></dialog>
+<dialog><h2>How to play</h2><p><b>1. Host a game.</b> One person creates a room and shares its QR code or link. Keep the host tab handy.</p><p><b>2. Join on your phone.</b> Enter a nickname. Tap an answer to select it. You can change it until the host moves on. There’s no timer.</p><p><b>3. Reveal together.</b> The host advances through all the questions, then reveals the answers one at a time. Each correct pick earns one point. Scores stay secret until the host shows the final leaderboard.</p><form method="dialog"><button class="primary">Got it</button></form></dialog>
 <template id="home"><div class="home">
 <div class="poster">
 <svg class="art star" viewBox="0 0 220 230" stroke="#191627" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none">
@@ -100,4 +111,4 @@ h1 .jack{font-size:.51em;margin-bottom:.28em}
 <div class="actions"><button class="primary" onclick="joinForm()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2q0-5 7-5t7 5v2M16 4q6 3 0 7M18 14q5 1 4 7"/></svg>Join a game</button>
 <button class="gold" onclick="act('create')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11ZM5 21h14"/></svg>Host a game</button></div>
 </div></template>
-<template id="photo"><img style="width:100%;max-width:390px;border-radius:12px" alt="Joni Mitchell standing beside an American flag and the Homeland Security seal" src="data:image/jpeg;base64,JONIIMAGE"></template><script>/*QR*/</script><script>/*APP*/</script></body></html>
+<script>/*QR*/</script><script>/*APP*/</script></body></html>
