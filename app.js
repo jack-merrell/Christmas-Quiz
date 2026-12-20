@@ -105,7 +105,7 @@ const existingVideo=main.querySelector('video')
 const nextLabel=reveal
   ? (number===total?'Show final scores':'Reveal answer '+(number+1))
   : (number===total?'Reveal answer 1':'Next question')
-panel(`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${title}</h3>${photo==="joe"?'<div id="clip"></div>':photo?`<img class="clue" src="/photos/${photo}.jpg" alt="${alt}">`:""}
+panel(`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${title}</h3>${photo==="joe"?'<div class="pudding-scene"><div id="clip"></div><img class="puddings" alt="" src="data:image/png;base64,PUDDINGIMAGE"></div>':photo?`<img class="clue" src="/photos/${photo}.jpg" alt="${alt}">`:""}
 ${state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${host||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
 ${host?`<p>${answered} of ${players.length} answered</p><button class="primary" onclick="advance()">${nextLabel}</button>`:''}
 ${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</div>':''}`,true)
