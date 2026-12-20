@@ -85,7 +85,6 @@ function heightControl(){
 }
 function render(){
 document.body.classList.toggle('playing',state.step>=0)
-if(state.step>=0)document.querySelector('dialog').close()
 const {step,host,players,code,name,scores,category,title,choice,correct,options,answered}=state
 if(step===-1){
 let invite=''
