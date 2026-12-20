@@ -104,9 +104,53 @@ h1 .jack{font-size:.51em;margin-bottom:.28em}
 .music-note{display:grid;place-items:center;margin:30px auto;width:128px;height:128px;border:3px solid var(--ink);border-radius:50%;background:var(--yellow);box-shadow:0 6px var(--ink);font:bold 80px/1 sans-serif;color:#7244eb;-webkit-text-stroke:2px var(--ink)}
 @media(prefers-reduced-motion:no-preference){.music-note{animation:bop .65s ease-in-out infinite alternate}}
 @keyframes bop{from{transform:rotate(-10deg) translateY(3px)}to{transform:rotate(10deg) translateY(-7px)}}
-.play-along{display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font-weight:800;padding:8px;margin-top:14px}
-#playAlong{width:22px;height:22px;accent-color:var(--purple);padding:0;margin:0;cursor:pointer}
+/* Host lobby */
+main:has(.host-lobby){padding-block:22px 30px;grid-template-columns:minmax(0,1fr)}
+.host-lobby{width:min(100%,546px);padding:clamp(16px,5vw,30px);text-align:left}
+.host-lobby :is(header,h2,a,.roster-title,.play-along){display:flex;align-items:center;gap:9px}
+.host-lobby header,.play-along{justify-content:space-between}
+.host-lobby h2{font-size:clamp(29px,8vw,40px)}
+.host-lobby svg:not(.qr svg){width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.host-lobby h2 svg:not(.qr svg){width:1.1em;height:1.1em;transform:rotate(-13deg);stroke-width:3}
+.host-lobby a{font-size:15px;gap:4px;color:inherit;text-decoration:none;min-height:44px}
+.host-lobby a:hover{text-decoration:underline}
+.host-lobby .invite{background:#ede7ff;border:2px solid;border-radius:18px;display:grid;grid-template-columns:43% minmax(0,1fr);align-items:center;gap:5%;padding:clamp(10px,3.4vw,20px);margin:18px 0 24px;text-align:center}
+.host-lobby button.qr{display:block;cursor:zoom-in;box-shadow:none;transform:none;border:none;background:transparent;padding:0;margin:0}
+#scan{width:min(90vw,68svh,560px);border:3px solid var(--ink);border-radius:22px;color:var(--ink);padding:20px;text-align:center}
+#scan h2{justify-content:center;font-size:32px}
+#scan::backdrop{background:#191627bf}
+#scan .qr svg{border:0}
+.qr svg{display:block;background:white;width:100%;height:auto;border:2px solid;border-radius:12px;shape-rendering:crispEdges}
+.join-details .tag{margin:0;font-size:clamp(11px,3vw,14px);letter-spacing:1.4px}
+.join-details strong{display:block;font-size:clamp(26px,8.6vw,48px);line-height:1.2;font-weight:1000;letter-spacing:.035em;font-variant-numeric:tabular-nums;margin:3px 0 14px}
+.host-lobby button.gold{font-size:clamp(14px,3.5vw,16px);padding:9px 12px;border-radius:12px;margin:0 auto;width:min(100%,168px);box-shadow:0 3px var(--ink);gap:6px}
+.roster-title,.play-along{font-weight:850;letter-spacing:-.02em}
+.roster-title{font-size:19px}
+.roster-title b{display:grid;place-items:center;min-width:26px;height:26px;padding:0 7px;background:var(--ink);color:white;border-radius:15px;font-size:14px}
+.waiting{color:#706a7d;font-size:15px;margin-top:9px}
+.names{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;max-height:22svh;overflow:auto}
+.names span{font-size:15px;background:#ede7ff;padding:6px 12px;border-radius:20px;overflow-wrap:anywhere}
+.names span:nth-child(4n+2){background:#ffe8a0}
+.names span:nth-child(4n+3){background:#ffd4e5}
+.names span:nth-child(4n){background:#b8f2d7}
+#startGame{border-top:2px dashed #dedbe6;margin-top:22px;padding-top:12px}
+.play-along{cursor:pointer;min-height:44px;margin:0}
+#playAlong{appearance:none;cursor:pointer;width:50px;height:28px;background:#e5e2ec;border:2px solid;border-radius:20px;padding:2px;margin:0}
+#playAlong:checked{background:var(--purple)}
+#playAlong::after{content:"";display:block;border:2px solid;border-radius:50%;background:white;width:16px;height:16px}
+#playAlong:checked::after{transform:translateX(22px)}
+#hostName{padding:13px;border-radius:12px;margin-top:10px}
+#startGame button{padding:14px;margin:18px 0 4px}
 #startGame button:disabled{opacity:.55}
+@media(max-width:390px){
+ .host-lobby .invite{gap:3%;grid-template-columns:45% minmax(0,1fr);margin:12px 0 18px}
+ .host-lobby button.gold{padding:8px 3px}
+ .join-details strong{font-size:8vw;margin-bottom:8px}
+}
+@media(max-width:359px){
+ .host-lobby h2{font-size:25px;gap:5px}
+ .host-lobby a{font-size:14px;gap:2px}
+}
 </style></head><body>
 <main></main><button id="enableMusic" hidden>Tap to play music</button><div role="status" id="msg"></div>
 <template id="home"><div class="home">

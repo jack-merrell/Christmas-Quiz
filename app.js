@@ -32,7 +32,7 @@ if(state&&state.step!==s.step){window.scrollTo(0,0)}
 // Keep the host's nickname and focus while the lobby fills up.
 if(s.host && s.step===-1 && state?.step===-1 && s.code===state.code){
   state=s
-  document.querySelector('#roster').innerHTML=roster(s.players)
+  document.querySelector('#roster').innerHTML=hostRoster(s.players)
   updateStart()
   return
 }
@@ -109,6 +109,52 @@ function renderPoll(){
 function roster(players){
   return `<p>Players (${players.length})</p>${players.map(p=>'<span class="chip">'+escapeName(p)+'</span>').join('')||'Waiting for players…'}`
 }
+function hostRoster(players){
+  const names=players.map(p=>'<span>'+escapeName(p)+'</span>').join('')
+  return `<div class="roster-title">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2q0-5 7-5t7 5v2M16 4q6 3 0 7M18 14q5 1 4 7"/></svg>
+    Players <b>${players.length}</b></div>
+    ${names?`<div class="names">${names}</div>`:'<div class="waiting">Waiting for players to join…</div>'}`
+}
+function hostLobby(code,players){
+  const qr=qrcode(0,'M')
+  qr.addData(location.href)
+  qr.make()
+  main.innerHTML=`<section class="panel host-lobby">
+    <header>
+      <h2><svg viewBox="0 0 48 44" aria-hidden="true"><path fill="var(--yellow)" d="M8 33 3 9l13 10L24 3l8 16L45 9l-5 24Z"/><path d="M10 40h28"/></svg>Host lobby</h2>
+      <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Home</a>
+    </header>
+    <div class="invite">
+      <button class="qr" aria-label="Enlarge QR code" title="Enlarge QR code" onclick="document.querySelector('#scan').showModal()">${qr.createSvgTag(4,16)}</button>
+      <dialog id="scan" aria-label="Scan to join the quiz">
+        <h2>Scan to join</h2>
+        <div class="qr">${qr.createSvgTag(8,32)}</div>
+        <strong>Room code ${code}</strong>
+        <form method="dialog"><button class="small">Close</button></form>
+      </dialog>
+      <div class="join-details">
+        <div class="tag">Room code</div>
+        <strong>${code}</strong>
+        <button class="gold" onclick="copyLink()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6M7 11l-2 2a5 5 0 0 0 7 7l3-3M17 13l2-2a5 5 0 0 0-7-7L9 7"/></svg>Copy link</button>
+      </div>
+    </div>
+    <div id="roster" aria-live="polite">${hostRoster(players)}</div>
+    <form id="startGame">
+      <label class="play-along">Play along as host<input type="checkbox" role="switch" id="playAlong"></label>
+      <input id="hostName" aria-label="Your nickname" placeholder="Your nickname" maxlength="22" autocomplete="nickname" hidden disabled required>
+      <button class="primary" type="submit">Start quiz <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+    </form>
+  </section>`
+  const box=document.querySelector('#playAlong')
+  const nickname=document.querySelector('#hostName')
+  box.onchange=()=>{updateStart();if(box.checked)nickname.focus()}
+  document.querySelector('#startGame').onsubmit=e=>{
+    e.preventDefault()
+    act('next',box.checked?{hostName:nickname.value.trim()}:{})
+  }
+  updateStart()
+}
 function updateStart(){
   const playing=document.querySelector('#playAlong').checked
   const nickname=document.querySelector('#hostName')
@@ -121,25 +167,8 @@ clearTimeout(introTimer)
 document.body.classList.toggle('playing',state.step>=0)
 const {step,host,players,code,name,scores,category,title,choice,correct,options,answered}=state
 if(step===-1){
-let invite=''
-if(host){
-const qr=qrcode(0,'M');qr.addData(location.href);qr.make()
-invite=`<div style="margin:16px auto 0">${qr.createSvgTag(4,12)}</div><button class="small" onclick="copyLink()">Copy invite link</button>`
-}
-panel(`<div class="tag">${host?'Host lobby':'You’re in, '+escapeName(name)+'!'}</div><div class="lobby-code">Room code <strong>${code}</strong></div>${invite}<div id="roster">${roster(players)}</div>${host?`<form id="startGame">
-<label class="play-along"><input type="checkbox" id="playAlong"> Play along as host</label>
-<input id="hostName" aria-label="Your nickname" placeholder="Your nickname" maxlength="22" autocomplete="nickname" hidden disabled required>
-<button class="primary" type="submit">Start quiz</button></form>`:'<p>Waiting for the host to start…</p>'}<button class="small" onclick="location.href='/'">Home</button>`)
-if(host){
-  const box=document.querySelector('#playAlong')
-  const nickname=document.querySelector('#hostName')
-  box.onchange=()=>{updateStart();if(box.checked)nickname.focus()}
-  document.querySelector('#startGame').onsubmit=e=>{
-    e.preventDefault()
-    act('next',box.checked?{hostName:nickname.value.trim()}:{})
-  }
-  updateStart()
-}
+if(host)return hostLobby(code,players)
+panel(`<div class="tag">You’re in, ${escapeName(name)}!</div><div class="lobby-code">Room code <strong>${code}</strong></div>${roster(players)}<p>Waiting for the host to start…</p><button class="small" onclick="location.href='/'">Home</button>`)
 return
 }
 const remaining=state.opensAt-(performance.now()+offset)
