@@ -52,7 +52,7 @@ if(pending && pending.step===state?.step)act('pick',pending.data)
 }
 async function copyLink(){try{await navigator.clipboard.writeText(location.href);toast('Invite link copied')}catch{prompt('Copy this invite link',location.href)}}
 function advance(){
-if(state.step>=0&&!state.reveal&&state.answered<state.players.length&&!confirm('Some players haven’t answered yet. Close this question anyway?'))return
+if(state.step>=0&&!state.reveal&&state.answered<state.players.length&&!confirm(state.poll?'Some players haven’t voted yet. Reveal the results anyway?':'Some players haven’t answered yet. Close this question anyway?'))return
 act('next')
 }
 function showHeight(input,value){
@@ -83,6 +83,21 @@ function heightControl(){
     ${reveal&&!host?`<div class="chip">${choice==null?'No answer':'Your answer · '+(choice+min)+' '+unit+(choice===correct?' ✓':' ✕')}</div>`:''}
   </div>`
 }
+function renderPoll(){
+  const {players,host,answered,choice,reveal,leaders,votes,resume}=state
+  const title=!reveal?'Who do you think is in the lead?':
+    leaders.length===1?'In the lead':leaders.length===players.length?'Everyone’s tied!':'Tied for the lead'
+  const list=players.map((player,i)=>{
+    const label=escapeName(player)
+    if(!reveal)return `<button class="option prediction ${choice===i?'selected':''}" aria-pressed="${choice===i}" onclick="act('pick',{a:${i}})" ${host?'disabled':''}><span>${label}</span>${choice===i?'✓':''}</button>`
+    return `<div class="row tally" style="--share:${100*votes[i]/Math.max(1,answered)}%"><span>${label}</span><b>${votes[i]} ${votes[i]===1?'vote':'votes'}</b></div>`
+  }).join('')
+  panel(`<div class="tag">Surprise round · Halfway</div>
+    <h3>${title}</h3>
+    ${reveal?`<div class="leaders">${leaders.map(escapeName).join(' &amp; ')}</div><div class="tag">The vote</div>`:''}
+    ${list}
+    ${host?`${reveal?'':`<p>${answered} of ${players.length} voted</p>`}<button class="primary" onclick="advance()">${reveal?'Continue to question '+resume:'Reveal results'}</button>`:''}`,true)
+}
 function render(){
 document.body.classList.toggle('playing',state.step>=0)
 const {step,host,players,code,name,scores,category,title,choice,correct,options,answered}=state
@@ -95,6 +110,7 @@ invite=`<div style="margin:16px auto 0">${qr.createSvgTag(4,12)}</div><button cl
 panel(`<div class="tag">${host?'Host lobby':'You’re in, '+escapeName(name)+'!'}</div><div class="lobby-code">Room code <strong>${code}</strong></div>${invite}<p>Players (${players.length})</p>${players.map(p=>'<span class="chip">'+escapeName(p)+'</span>').join('')||'Waiting for players…'}${host?`<button class="primary" onclick="advance()" ${players.length?'':'disabled style="opacity:.55"'}>Start quiz</button>`:'<p>Waiting for the host to start…</p>'}<button class="small" onclick="location.href='/'">Home</button>`)
 return
 }
+if(state.poll)return renderPoll()
 if(scores){
 panel(`<div class="tag">Final scores · out of ${state.total}</div><h2>Leaderboard</h2><p>${scores.filter(p=>p.score===scores[0].score).map(p=>escapeName(p.name)).join(' & ')} ${scores[1]?.score===scores[0].score?'tie for first!':'wins!'}</p>${scores.map(p=>`<div class="row"><span>${scores.findIndex(x=>x.score===p.score)+1}. ${escapeName(p.name)}${name===p.name?' (you)':''}</span><b>${p.score} / ${state.total}</b></div>`).join('')}<button class="gold" onclick="location.href='/'">Back to home</button>`)
 return

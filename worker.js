@@ -48,14 +48,21 @@ const room=await sql('SELECT * FROM rooms WHERE code=? AND created>?',code,cutof
 if(!room)return fail('Room not found. Check the code or ask your host.')
 const host=room.host===id
 // Keep the question indices stable for rooms that have already started.
-const start=room.step<0?300:Math.floor(room.step/100)*100
+const start=room.step<0?400:Math.floor(room.step/100)*100
 const legacy=start===0
-const questions=legacy?legacyQuestions:start===300?currentQuestions:
+const questions=legacy?legacyQuestions:start>=300?currentQuestions:
   currentQuestions.filter(row=>row[7]!=='poetry' && (start!==100 || row[7]!=='joe'))
-const end=start+questions.length*2
+// The vote and results take two steps, without consuming a question.
+const halfway=questions.length/2
+const voteStep=start>=400?start+halfway*2:Infinity
+const end=start+questions.length*2+(start>=400?2:0)
+function questionIndex(step){
+  return Math.floor((step-start)/2)-(step>voteStep+1?1:0)
+}
 const reviewStart=end+1
 function nextStep(current){
 if(current===-1)return start
+if(current===voteStep||current===voteStep+1)return current+1
 if(current>=reviewStart)return current===reviewStart+questions.length-1?end:current+1
 const next=current+2
 return next===end?reviewStart:next
@@ -73,22 +80,30 @@ return new Response(decodeMedia(TRACK),{headers:{'Content-Type':'audio/mpeg','Ca
 }
 if(action=='next'&&host&&step===room.step&&step!==end){
 const next=nextStep(step)
-const musicStart=next<end && questions[(next-start)/2]?.[1].includes('Devil Woman') ? Date.now()+2500 : null
+const musicStart=next<end && next!==voteStep && next!==voteStep+1 && questions[questionIndex(next)]?.[1].includes('Devil Woman') ? Date.now()+2500 : null
 const result=await sql('UPDATE rooms SET step=?,music_start=? WHERE code=? AND step=? AND EXISTS(SELECT 1 FROM players WHERE room=?)',next,musicStart,code,step,code).run()
 if(result.meta.changes)Object.assign(room,{step:next,music_start:musicStart})
 }
 step=room.step
-const reveal=step>=reviewStart
-const n=reveal?step-reviewStart:Math.floor((step-start)/2)
+const poll=step===voteStep||step===voteStep+1
+const reveal=step>=reviewStart||step===voteStep+1
+// Store predictions separately under -1. Players are appended in join order.
+const n=poll?-1:reveal?step-reviewStart:questionIndex(step)
 const range=questions[n]?.[9]
-const optionCount=range ? range.max-range.min+1 : 4
+const optionCount=poll?(await sql('SELECT count(*) AS size FROM players WHERE room=?',code).first()).size:range ? range.max-range.min+1 : 4
 if(action=='pick'&&me&&step>=0&&step<end&&!reveal&&Number.isInteger(a)&&a>=0&&a<optionCount){
 const submitted=req.headers.get('x-step')
 if(submitted===String(step))await sql('INSERT OR REPLACE INTO picks SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM rooms WHERE code=? AND step=?)',code,id,n,a,code,step).run()
 }
-const {results}=await sql('SELECT players.name,players.id,picks.a FROM players LEFT JOIN picks ON players.id=picks.id AND players.room=picks.room AND picks.n=? WHERE players.room=?',n,code).all()
+const {results}=await sql('SELECT players.name,players.id,picks.a FROM players LEFT JOIN picks ON players.id=picks.id AND players.room=picks.room AND picks.n=? WHERE players.room=? ORDER BY players.rowid',n,code).all()
 const state={serverTime:Date.now(),code,host,step,musicStart:room.music_start,total:questions.length,name:me?.name,players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
-if(step>=0&&step!==end){
+if(poll){
+  Object.assign(state,{poll:true,reveal,resume:halfway+1})
+  if(reveal){
+    state.votes=results.map(()=>0)
+    for(const player of results)if(player.a!=null)state.votes[player.a]++
+  }
+}else if(step>=0&&step!==end){
 const [category,title,correct,A,B,C,D,photo,alt]=questions[n]
 const options=range ? Array.from({length:optionCount},(_,i)=> (range.min+i)+' '+range.unit) : [A,B,C,D]
 if(range)state.range=range
@@ -96,9 +111,11 @@ if(photo)Object.assign(state,{photo,alt})
 if(legacy&&n===1)Object.assign(state,{photo:'legacy',alt:'Joni Mitchell beside an American flag'})
 Object.assign(state,{number:n+1,reveal,category,title,options,correct:reveal?correct:undefined})
 }
-if(step===end){
-const {results:picks}=await sql('SELECT * FROM picks WHERE room=?',code).all()
-state.scores=results.map(p=>({name:p.name,score:picks.filter(x=>x.id===p.id&&questions[x.n][2]===x.a).length})).sort((a,b)=>b.score-a.score)
+if(step===end || (poll&&reveal)){
+const {results:picks}=await sql('SELECT * FROM picks WHERE room=? AND n>=0 AND n<?',code,poll?halfway:questions.length).all()
+const scores=results.map(p=>({name:p.name,score:picks.filter(x=>x.id===p.id&&questions[x.n][2]===x.a).length})).sort((a,b)=>b.score-a.score)
+if(poll)state.leaders=scores.filter(p=>p.score===scores[0].score).map(p=>p.name)
+else state.scores=scores
 }
 return send(state)
 }}

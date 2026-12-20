@@ -65,6 +65,34 @@ assert.equal((await call(h,'read')).answered,2)
 state=await call(h,'next',step)
 const late=await call(p,'pick',step,(c+1)%4)
 if(!state.reveal)assert.equal(late.choice,null)
+if(i===9){
+  const vote=state.step
+  assert.equal(state.poll,true)
+  assert.deepEqual(state.players,['A','B'])
+  assert.equal(state.answered,0)
+  assert.equal((await call(p,'next',vote)).step,vote)
+  assert.equal((await call(p,'pick',vote,2)).answered,0)
+  assert.equal((await call(p,'pick',vote,0)).choice,0)
+  assert.equal((await call(p,'pick',vote,1)).choice,1)
+  await call(q,'pick',vote,1)
+  for(const id of [p,h]){
+    const open=await call(id,'read')
+    assert.equal(open.answered,2)
+    assert.equal(open.leaders,undefined)
+    assert.equal(open.votes,undefined)
+    assert.equal(open.scores,undefined)
+  }
+  const result=await call(h,'next',vote)
+  assert.deepEqual(result.leaders,['A'])
+  assert.deepEqual(result.votes,[0,2])
+  assert.equal(result.scores,undefined)
+  assert.equal(result.reveal,true)
+  assert.deepEqual((await call(p,'pick',vote,0)).votes,[0,2])
+  assert.deepEqual((await call(p,'pick',result.step,0)).votes,[0,2])
+  state=await call(h,'next',result.step)
+  assert.equal(state.number,11)
+  assert.equal(state.answered,0)
+}
 assert.equal((await call(h,'next',step)).step,state.step)
 }
 for(const [i,[,title,c]] of qs.entries()){
@@ -86,6 +114,19 @@ state=await call(h,'next',state.step)
 assert.deepEqual((await call(q,'read')).scores.map(p=>p.score),[qs.length,0])
 assert.equal(state.total,qs.length)
 console.log(`Passed ${qs.length} questions, ${qs.length} reveals and final scores`)
+
+// Ties and late joins preserve the original vote indices.
+code=(await call(h,'create')).code
+await call(q,'join')
+state=await call(h,'next')
+for(let i=0;i<10;i++)state=await call(h,'next',state.step)
+await call(q,'pick',state.step,0)
+await call(p,'join')
+const tied=await call(h,'next',state.step)
+assert.deepEqual(tied.players,['B','A'])
+assert.deepEqual(tied.votes,[1,0])
+assert.deepEqual(tied.leaders,['B','A'])
+console.log('Passed halfway voting, tie, late join, reveal and resume')
 
 // Simulate two different clocks and a mobile browser requiring a gesture.
 const {runInNewContext}=await import('node:vm')
