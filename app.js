@@ -22,12 +22,13 @@ const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/j
 const s=await r.json()
 if(seq!==serial)return
 if(s.error){
-if(action==='read'){state=null;joinForm(data.code);if(s.error.startsWith('Join'))return}
+if(action==='read'){state=null;syncMusic();joinForm(data.code);if(s.error.startsWith('Join'))return}
 toast(s.error);return
 }
 if(JSON.stringify(state)===JSON.stringify(s))return
 if(state&&state.step!==s.step){window.scrollTo(0,0)}
 state=s
+syncMusic()
 history.replaceState(null,'','/?room='+s.code)
 render()
 }catch(e){toast(action==='read'?'Reconnecting…':'Connection interrupted. Please try again.')}
@@ -74,5 +75,5 @@ ${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</di
 const room=new URLSearchParams(location.search).get('room')
 if(/^\d{6}$/.test(room)){joinForm(room);act('read',{code:room})}
 else main.append(document.querySelector('#home').content.cloneNode(true))
-async function poll(){if(state&&!state.scores&&!document.hidden)await act('read',{code:state.code});setTimeout(poll,1400)}
+async function poll(){if(state&&!state.scores&&!document.hidden)await act('read',{code:state.code});setTimeout(poll,state?.musicStart?450:1400)}
 poll()

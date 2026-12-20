@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import http from 'node:http'
 const {default:worker}=await import('./dist/server/index.js')
 const db=new DatabaseSync(':memory:')
-db.exec(fs.readFileSync('drizzle/0000_quiz.sql','utf8'))
+for(const file of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+file,'utf8'))
 const DB={prepare:s=>({bind:(...p)=>{const q=db.prepare(s);return {run:()=>({meta:q.run(...p)}),first:()=>q.get(...p),all:()=>({results:q.all(...p)})}}}),batch:arr=>arr.map(q=>q.run())}
 export const handle=req=>worker.fetch(req,{DB})
 if(process.argv[1].endsWith('dev.js'))http.createServer(async(req,res)=>{

@@ -11,9 +11,9 @@ const page=read('index.html')
   .replace('ANTONFONT',font('/anton/files/anton-latin-400-normal.woff2'))
   .replace('DMFONT',font('-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2'))
   .replace('/*QR*/',()=>read('node_modules/qrcode-generator/dist/qrcode.js'))
-  .replace('/*APP*/',()=>read('app.js'))
+  .replace('/*APP*/',()=>read('music.js')+'\n'+read('app.js'))
 
 fs.mkdirSync('dist/server',{recursive:true})
-const constants={PAGE:page,PHOTOS:photos,currentQuestions:questions,legacyQuestions:legacy}
+const constants={TRACK:base64('music.mp3'),PAGE:page,PHOTOS:photos,currentQuestions:questions,legacyQuestions:legacy}
 const prefix=Object.entries(constants).map(([name,value])=>'const '+name+'='+JSON.stringify(value)+';').join('\n')
 fs.writeFileSync('dist/server/index.js',prefix+'\n'+read('worker.js'))

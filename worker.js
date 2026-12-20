@@ -1,5 +1,6 @@
 export default {async fetch(req,{DB}){
 const url=new URL(req.url)
+if(url.pathname==='/clock')return Response.json(Date.now(),{headers:{'Cache-Control':'no-store'}})
 const image=url.pathname.match(/^\/photos\/(legacy|[0-9]+)\.jpg$/)
 if(image){
 const src=PHOTOS[image[1]]
@@ -45,10 +46,20 @@ await sql('INSERT OR IGNORE INTO players VALUES(?,?,?)',code,id,name).run()
 }
 const me=host?null:await sql('SELECT name FROM players WHERE room=? AND id=?',code,id).first()
 if(!host&&!me)return fail(action=='join'?'That name is taken. Try another.':'Join the room to play.')
+if(action==='audio'){
+const bytes=new Uint8Array(TRACK.length*3/4)
+let size=0
+for(let i=0;i<TRACK.length;i+=32768){
+const chunk=atob(TRACK.slice(i,i+32768))
+for(let j=0;j<chunk.length;j++)bytes[size++]=chunk.charCodeAt(j)
+}
+return new Response(bytes.subarray(0,size),{headers:{'Content-Type':'audio/mpeg','Cache-Control':'private, no-store'}})
+}
 if(action=='next'&&host&&step===room.step&&step!==end){
 const next=nextStep(step)
-const result=await sql('UPDATE rooms SET step=? WHERE code=? AND step=? AND EXISTS(SELECT 1 FROM players WHERE room=?)',next,code,step,code).run()
-if(result.meta.changes)room.step=next
+const musicStart=next<end && questions[(next-start)/2]?.[1].includes('Devil Woman') ? Date.now()+2500 : null
+const result=await sql('UPDATE rooms SET step=?,music_start=? WHERE code=? AND step=? AND EXISTS(SELECT 1 FROM players WHERE room=?)',next,musicStart,code,step,code).run()
+if(result.meta.changes)Object.assign(room,{step:next,music_start:musicStart})
 }
 step=room.step
 const reveal=step>=reviewStart
@@ -58,7 +69,7 @@ const submitted=req.headers.get('x-step')
 if(submitted===String(step))await sql('INSERT OR REPLACE INTO picks SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM rooms WHERE code=? AND step=?)',code,id,n,a,code,step).run()
 }
 const {results}=await sql('SELECT players.name,players.id,picks.a FROM players LEFT JOIN picks ON players.id=picks.id AND players.room=picks.room AND picks.n=? WHERE players.room=?',n,code).all()
-const state={code,host,step,total:questions.length,name:me?.name,players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
+const state={code,host,step,musicStart:room.music_start,total:questions.length,name:me?.name,players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
 if(step>=0&&step!==end){
 const [category,title,correct,A,B,C,D,photo,alt]=questions[n]
 const options=[A,B,C,D]

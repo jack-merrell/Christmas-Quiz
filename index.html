@@ -79,10 +79,12 @@ h1 .jack{font-size:.51em;margin-bottom:.28em}
 .wide p{margin:14px 0 0;font-size:1rem}
 .clue{max-height:21svh}
 }
+#enableMusic{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:5;background:var(--yellow);font-size:16px;padding:10px 16px;white-space:nowrap}
+#enableMusic[hidden]{display:none}
 </style></head><body>
 <header>
 <nav><button onclick="document.querySelector('dialog').showModal()"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 16v2"/></svg>How to play</button></nav></header>
-<main></main><div role="status" id="msg"></div>
+<main></main><button id="enableMusic" hidden>Tap to play music</button><div role="status" id="msg"></div>
 <dialog><h2>How to play</h2><p><b>1. Host a game.</b> One person creates a room and shares its QR code or link. Keep the host tab handy.</p><p><b>2. Join on your phone.</b> Enter a nickname. Tap an answer to select it. You can change it until the host moves on. There’s no timer.</p><p><b>3. Reveal together.</b> The host advances through all the questions, then reveals the answers one at a time. Each correct pick earns one point. Scores stay secret until the host shows the final leaderboard.</p><form method="dialog"><button class="primary">Got it</button></form></dialog>
 <template id="home"><div class="home">
 <div class="poster">
