@@ -48,7 +48,7 @@ const room=await sql('SELECT * FROM rooms WHERE code=? AND created>?',code,cutof
 if(!room)return fail('Room not found. Check the code or ask your host.')
 const host=room.host===id
 // Keep the question indices stable for rooms that have already started.
-const start=room.step<0?500:Math.floor(room.step/100)*100
+const start=room.step<0?600:Math.floor(room.step/100)*100
 const legacy=start===0
 const set=start>=500?currentQuestions:currentQuestions.map(row=>row[7]==='robot'?previousTV:row)
 const questions=legacy?legacyQuestions:start>=300?set:
@@ -121,6 +121,7 @@ if(poll){
 const [category,title,correct,A,B,C,D,photo,alt]=questions[n]
 const options=range ? Array.from({length:optionCount},(_,i)=> (range.min+i)+' '+range.unit) : [A,B,C,D]
 if(range)state.range=range
+if(start>=600 && title.startsWith('Zendaya’s earrings at a London photocall'))state.tapMap=true
 if(photo)Object.assign(state,{photo,alt})
 if(legacy&&n===1)Object.assign(state,{photo:'legacy',alt:'Joni Mitchell beside an American flag'})
 Object.assign(state,{number:n+1,reveal,category,title,options,correct:reveal?correct:undefined})

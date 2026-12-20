@@ -157,6 +157,32 @@ main:has(.host-lobby){padding-block:22px 30px;grid-template-columns:minmax(0,1fr
 #race{display:block;width:100%;aspect-ratio:16/9;background:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:2px 3px var(--ink)}
 #racePlay{position:absolute;right:10px;bottom:10px;width:auto;font-size:14px;background:var(--yellow);padding:8px 13px;box-shadow:0 2px var(--ink);border-radius:22px}
 #racePlay[hidden]{display:none}
+/* Zendaya earrings round */
+.geography{display:flex;align-items:center;justify-content:center;gap:16px;margin:16px auto 6px}
+.geography img{width:39%;height:auto;border:2px solid var(--ink);border-radius:14px}
+.country-map{position:relative;width:min(100%,480px);background:#bbe6fa;border:2.5px solid var(--ink);border-radius:18px;box-shadow:2px 3px var(--ink);overflow:hidden;container-type:inline-size;isolation:isolate}
+.country-map svg{display:block;width:100%;stroke-linejoin:round;stroke-linecap:round;fill-rule:evenodd}
+.country-map .land{fill:var(--cream);stroke:#b4aebf;stroke-width:1.2}
+.country-map g[data-country]{fill:#bda6ff;stroke:#432593;stroke-width:2;cursor:pointer}
+.country-map .leader{fill:none;stroke:var(--ink);stroke-width:3}
+.country-map circle{fill:var(--ink);stroke:white;stroke-width:2}
+.country-map [data-country="Greece"]{left:20.6%;top:14.5%}
+.country-map [data-country="Turkey"]{left:62.8%;top:14.5%}
+.country-map [data-country="Egypt"]{left:23.2%;top:85%}
+.country-map [data-country="Iran"]{left:77.8%;top:85%}
+.country-map button[data-country]{position:absolute;translate:-50% -50%;width:36%;max-width:126px;min-height:46px;padding:3px;margin:0;background:white;box-shadow:0 3px var(--ink);border:2px solid var(--ink);border-radius:14px;font-size:clamp(14px,5.6cqw,19px);gap:0;touch-action:manipulation}
+.country-map button:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.country-map button span:not(:empty){margin-left:4px;font-size:.86em}
+.country-map [data-status="selected"]{--highlight:var(--yellow)}
+.country-map [data-status="right"]{--highlight:#83ebb3}
+.country-map [data-status="wrong"]{--highlight:#ffa8ad}
+.country-map button[data-status]:not([data-status=""]){background:var(--highlight)}
+.country-map g[data-status]:not([data-status=""]){fill:var(--highlight);stroke:var(--ink);stroke-width:3}
+.country-map:has(button:disabled) g[data-country]{cursor:default}
+@media(max-width:620px){
+ .geography.solution{flex-direction:column;gap:12px}
+ .geography img{width:min(78%,32svh,265px)}
+}
 </style></head><body>
 <main></main><button id="enableMusic" hidden>Tap to play music</button><div role="status" id="msg"></div>
 <template id="home"><div class="home">

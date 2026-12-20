@@ -36,6 +36,13 @@ if(s.host && s.step===-1 && state?.step===-1 && s.code===state.code){
   updateStart()
   return
 }
+// Keep keyboard focus and the latest tap while an earlier pick is in flight.
+if(s.tapMap && state?.step===s.step && state.code===s.code && main.querySelector('.country-map')){
+  state=s
+  markCountry(queued?.data.a ?? s.choice)
+  if(s.host)document.querySelector('#answered').textContent=s.answered+' of '+s.players.length+' answered'
+  return
+}
 // Preserve the thumb, keyboard focus and video while other players answer.
 if(s.range && s.name && !s.reveal && state?.step===s.step && state.code===s.code && document.querySelector('#height')){
   state=s
@@ -52,6 +59,7 @@ render()
 finally{
 if(seq===serial){
 busy=false
+if(action==='pick' && state?.tapMap && !queued)markCountry(state.choice)
 const pending=queued
 queued=null
 if(pending && pending.step===state?.step)act('pick',pending.data)
@@ -75,6 +83,44 @@ function chooseHeight(input){
   const value=Number(input.value)
   showHeight(input,value)
   act('pick',{a:value-state.range.min})
+}
+function markCountry(choice){
+  const map=main.querySelector('.country-map')
+  if(!map)return
+  for(const button of map.querySelectorAll('button')){
+    const i=Number(button.value)
+    const selected=i===choice
+    const correct=state.reveal && i===state.correct
+    const status=correct?'right':selected?(state.reveal?'wrong':'selected'):''
+    button.setAttribute('aria-pressed',String(selected))
+    button.setAttribute('aria-label',state.options[i]+(correct?', correct answer':status==='wrong'?', incorrect':''))
+    button.querySelector('span').textContent=correct?'✓':status==='wrong'?'✕':selected?'●':''
+    button.dataset.status=status
+    map.querySelector('g[data-country="'+state.options[i]+'"]').dataset.status=status
+  }
+}
+function chooseCountry(i){
+  if(!state.tapMap || state.reveal || !state.name || i<0)return
+  markCountry(i)
+  act('pick',{a:i})
+}
+function countryMap(){
+  const {options,reveal,name,photo,alt}=state
+  const labels=options.map((place,i)=>`<button type="button" data-country="${place}" value="${i}" ${reveal||!name?'disabled':''}>${place}<span aria-hidden="true"></span></button>`).join('')
+  const image=reveal?`<img src="/photos/${photo}.jpg" alt="${alt}">`:''
+  return `<div class="geography${reveal?' solution':''}">
+    <div class="country-map" role="group" aria-label="Choose a country">
+      <!--EARRINGS_MAP-->${labels}
+    </div>${image}
+  </div>`
+}
+function bindCountryMap(){
+  const map=main.querySelector('.country-map')
+  markCountry(state.choice)
+  map.onclick=event=>{
+    const target=event.target.closest('[data-country]')
+    if(target)chooseCountry(state.options.indexOf(target.dataset.country))
+  }
 }
 function heightControl(){
   const {host,choice,correct,reveal,range:{min,max,unit}}=state
@@ -235,10 +281,15 @@ const existingVideo=main.querySelector('video')
 const nextLabel=reveal
   ? (number===total?'Show final scores':'Reveal answer '+(number+1))
   : (number===total?'Reveal answer 1':'Next question')
-const controls=`${state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${!state.name||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
+const controls=`${state.tapMap?countryMap():state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${!state.name||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
 ${host?`<p id="answered">${answered} of ${players.length} answered</p><button class="primary" onclick="advance()">${nextLabel}</button>`:''}
 ${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</div>':''}`
 const heading=`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${prompt}</h3>`
+if(state.tapMap){
+  panel(heading+controls,true)
+  bindCountryMap()
+  return
+}
 if(photo==='robot'){
   const race=main.querySelector('#raceAnswers')
   if(race){

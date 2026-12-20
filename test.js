@@ -1,4 +1,4 @@
-import {handle} from './dev.js'
+import {handle,db} from './dev.js'
 import assert from 'node:assert/strict'
 import qs from './questions.js'
 import fs from 'node:fs'
@@ -36,6 +36,9 @@ async function finishClip(id){
   return handle(new Request('http://local/api',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({code,id,action:'finishClip'})}))
 }
+const earrings=qs.findIndex(([,title])=>title.includes('Zendaya’s earrings'))
+assert.ok(earrings>=0)
+assert.deepEqual(qs[earrings].slice(2,7),[1,'Greece','Iran','Egypt','Turkey'])
 const realNow=Date.now
 let state=await call(h,'next')
 for(const [i,[,title,c]] of qs.entries()){
@@ -43,6 +46,7 @@ const {step}=state
 assert.equal(state.total,qs.length)
 assert.equal(state.number,i+1)
 assert.equal(state.title,title)
+assert.equal(Boolean(state.tapMap),i===earrings)
 if(i===1){
 assert.deepEqual(state.options,['2 inches','3 inches','4 inches','5 inches','6 inches'])
 assert.equal(state.answered,0)
@@ -117,6 +121,7 @@ for(const [i,[,title,c]] of qs.entries()){
 assert.equal(state.total,qs.length)
 assert.equal(state.number,i+1)
 assert.equal(state.title,title)
+assert.equal(Boolean(state.tapMap),i===earrings)
 assert.equal(state.reveal,true)
 assert.equal(state.musicStart,null)
 assert.equal(state.photo,qs[i][7])
@@ -290,3 +295,20 @@ for(const playing of [false,true]){
   }
 }
 console.log('Passed host-only and playing host controls')
+
+// Simulate an already running room just before the map release.
+code=(await call(h,'create')).code
+await call(p,'join')
+db.prepare('UPDATE rooms SET step=500 WHERE code=?').run(code)
+state=await call(h,'read')
+while(state.title!==qs[earrings][1]){
+  assert.equal(state.tapMap,undefined)
+  assert.ok(!state.scores)
+  if(state.opensAt)Date.now=()=>state.opensAt
+  state=await call(h,'next',state.step)
+  Date.now=realNow
+}
+assert.equal(state.tapMap,undefined)
+assert.equal((await call(p,'pick',state.step,2)).choice,2)
+assert.equal((await call(h,'next',state.step)).number,earrings+2)
+console.log('Passed map isolation and pre-update room compatibility')

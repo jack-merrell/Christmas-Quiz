@@ -15,6 +15,8 @@ A family quiz with 20 questions about the year in culture. Everyone plays on the
 
 Lost your tab? Reopen the room link in the same browser on the same device. Rooms expire after 24 hours.
 
+The earrings question uses a local SVG of the eastern Mediterranean and western Asia, simplified from [Natural Earth’s public-domain 1:50m country outlines](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/). The country labels and shapes use the same choice indices and scoring as the other questions. No map service or API key is needed.
+
 ## Run locally
 
 Use Node.js 24 with npm. From the repository root, run
