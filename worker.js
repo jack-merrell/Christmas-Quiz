@@ -9,6 +9,7 @@ return bytes.subarray(0,size)
 }
 export default {async fetch(req,{DB}){
 const url=new URL(req.url)
+if(url.pathname==='/favicon.ico')return new Response(decodeMedia(FAVICON),{headers:{'Content-Type':'image/x-icon','Cache-Control':'public, max-age=86400'}})
 if(url.pathname==='/clock')return Response.json(Date.now(),{headers:{'Cache-Control':'no-store'}})
 if(url.pathname==='/joe.mp4'){
 const bytes=decodeMedia(VIDEO)

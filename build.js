@@ -14,6 +14,6 @@ const page=read('index.html')
   .replace('/*APP*/',()=>read('music.js')+'\n'+read('app.js').replace('PUDDINGIMAGE',base64('puddings.png')))
 
 fs.mkdirSync('dist/server',{recursive:true})
-const constants={VIDEO:base64('joe.mp4'),TRACK:base64('music.mp3'),PAGE:page,PHOTOS:photos,currentQuestions:questions,legacyQuestions:legacy}
+const constants={FAVICON:base64('favicon.ico'),VIDEO:base64('joe.mp4'),TRACK:base64('music.mp3'),PAGE:page,PHOTOS:photos,currentQuestions:questions,legacyQuestions:legacy}
 const prefix=Object.entries(constants).map(([name,value])=>'const '+name+'='+JSON.stringify(value)+';').join('\n')
 fs.writeFileSync('dist/server/index.js',prefix+'\n'+read('worker.js'))
