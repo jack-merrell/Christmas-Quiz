@@ -29,9 +29,17 @@ toast(s.error);return
 }
 if(JSON.stringify(state)===JSON.stringify(s))return
 if(state&&state.step!==s.step){window.scrollTo(0,0)}
-// Preserve the thumb, keyboard focus and video while other players answer.
-if(s.range && !s.host && !s.reveal && state?.step===s.step && state.code===s.code && document.querySelector('#height')){
+// Keep the host's nickname and focus while the lobby fills up.
+if(s.host && s.step===-1 && state?.step===-1 && s.code===state.code){
   state=s
+  document.querySelector('#roster').innerHTML=roster(s.players)
+  updateStart()
+  return
+}
+// Preserve the thumb, keyboard focus and video while other players answer.
+if(s.range && s.name && !s.reveal && state?.step===s.step && state.code===s.code && document.querySelector('#height')){
+  state=s
+  if(s.host)document.querySelector('#answered').textContent=s.answered+' of '+s.players.length+' answered'
   const input=document.querySelector('#height')
   if(!queued && !input.matches(':active') && s.choice!=null)showHeight(input,s.range.min+s.choice)
   return
@@ -63,7 +71,7 @@ function showHeight(input,value){
   input.classList.add('chosen')
 }
 function chooseHeight(input){
-  if(state.host || state.reveal || !state.range)return
+  if(!state.name || state.reveal || !state.range)return
   const value=Number(input.value)
   showHeight(input,value)
   act('pick',{a:value-state.range.min})
@@ -72,15 +80,15 @@ function heightControl(){
   const {host,choice,correct,reveal,range:{min,max,unit}}=state
   const value=min+(reveal?correct:choice??0)
   const label=reveal?'Correct answer · '+value+' '+unit:
-    host?min+'–'+max+' '+unit:choice==null?'Choose a height':value+' '+unit
+    !state.name?min+'–'+max+' '+unit:choice==null?'Choose a height':value+' '+unit
   const ticks=Array.from({length:max-min+1},(_,i)=>`<span>${min+i}</span>`).join('')
   return `<div class="measure ${reveal?'solution':''}">
     <output id="heightValue" for="height">${label}</output>
     <input type="range" id="height" aria-label="Minimum height in inches" aria-valuetext="${label}"
       class="${reveal||choice!=null?'chosen':''}" min="${min}" max="${max}" step="1" value="${value}"
-      ${host||reveal?'disabled':''} oninput="chooseHeight(this)" onclick="if(!this.classList.contains('chosen'))chooseHeight(this)">
+      ${!state.name||reveal?'disabled':''} oninput="chooseHeight(this)" onclick="if(!this.classList.contains('chosen'))chooseHeight(this)">
     <div class="ticks" aria-hidden="true">${ticks}</div>
-    ${reveal&&!host?`<div class="chip">${choice==null?'No answer':'Your answer · '+(choice+min)+' '+unit+(choice===correct?' ✓':' ✕')}</div>`:''}
+    ${reveal&&state.name?`<div class="chip">${choice==null?'No answer':'Your answer · '+(choice+min)+' '+unit+(choice===correct?' ✓':' ✕')}</div>`:''}
   </div>`
 }
 function renderPoll(){
@@ -89,7 +97,7 @@ function renderPoll(){
     leaders.length===1?'In the lead':leaders.length===players.length?'Everyone’s tied!':'Tied for the lead'
   const list=players.map((player,i)=>{
     const label=escapeName(player)
-    if(!reveal)return `<button class="option prediction ${choice===i?'selected':''}" aria-pressed="${choice===i}" onclick="act('pick',{a:${i}})" ${host?'disabled':''}><span>${label}</span>${choice===i?'✓':''}</button>`
+    if(!reveal)return `<button class="option prediction ${choice===i?'selected':''}" aria-pressed="${choice===i}" onclick="act('pick',{a:${i}})" ${!state.name?'disabled':''}><span>${label}</span>${choice===i?'✓':''}</button>`
     return `<div class="row tally" style="--share:${100*votes[i]/Math.max(1,answered)}%"><span>${label}</span><b>${votes[i]} ${votes[i]===1?'vote':'votes'}</b></div>`
   }).join('')
   panel(`<div class="tag">Surprise round · Halfway</div>
@@ -97,6 +105,15 @@ function renderPoll(){
     ${reveal?`<div class="leaders">${leaders.map(escapeName).join(' &amp; ')}</div><div class="tag">The vote</div>`:''}
     ${list}
     ${host?`${reveal?'':`<p>${answered} of ${players.length} voted</p>`}<button class="primary" onclick="advance()">${reveal?'Continue to question '+resume:'Reveal results'}</button>`:''}`,true)
+}
+function roster(players){
+  return `<p>Players (${players.length})</p>${players.map(p=>'<span class="chip">'+escapeName(p)+'</span>').join('')||'Waiting for players…'}`
+}
+function updateStart(){
+  const playing=document.querySelector('#playAlong').checked
+  const nickname=document.querySelector('#hostName')
+  nickname.hidden=nickname.disabled=!playing
+  document.querySelector('#startGame button').disabled=!playing && !state.players.length
 }
 let introTimer
 function render(){
@@ -109,7 +126,20 @@ if(host){
 const qr=qrcode(0,'M');qr.addData(location.href);qr.make()
 invite=`<div style="margin:16px auto 0">${qr.createSvgTag(4,12)}</div><button class="small" onclick="copyLink()">Copy invite link</button>`
 }
-panel(`<div class="tag">${host?'Host lobby':'You’re in, '+escapeName(name)+'!'}</div><div class="lobby-code">Room code <strong>${code}</strong></div>${invite}<p>Players (${players.length})</p>${players.map(p=>'<span class="chip">'+escapeName(p)+'</span>').join('')||'Waiting for players…'}${host?`<button class="primary" onclick="advance()" ${players.length?'':'disabled style="opacity:.55"'}>Start quiz</button>`:'<p>Waiting for the host to start…</p>'}<button class="small" onclick="location.href='/'">Home</button>`)
+panel(`<div class="tag">${host?'Host lobby':'You’re in, '+escapeName(name)+'!'}</div><div class="lobby-code">Room code <strong>${code}</strong></div>${invite}<div id="roster">${roster(players)}</div>${host?`<form id="startGame">
+<label class="play-along"><input type="checkbox" id="playAlong"> Play along as host</label>
+<input id="hostName" aria-label="Your nickname" placeholder="Your nickname" maxlength="22" autocomplete="nickname" hidden disabled required>
+<button class="primary" type="submit">Start quiz</button></form>`:'<p>Waiting for the host to start…</p>'}<button class="small" onclick="location.href='/'">Home</button>`)
+if(host){
+  const box=document.querySelector('#playAlong')
+  const nickname=document.querySelector('#hostName')
+  box.onchange=()=>{updateStart();if(box.checked)nickname.focus()}
+  document.querySelector('#startGame').onsubmit=e=>{
+    e.preventDefault()
+    act('next',box.checked?{hostName:nickname.value.trim()}:{})
+  }
+  updateStart()
+}
 return
 }
 const remaining=state.opensAt-(performance.now()+offset)
@@ -134,8 +164,8 @@ const nextLabel=reveal
   : (number===total?'Reveal answer 1':'Next question')
 panel(`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${prompt}</h3>${photo==='poetry'?`<blockquote class="verse">${verse}</blockquote>
 <div class="poetry-scene"><img class="reader" src="/photos/poetry.jpg" alt="${alt}"><img class="boat" alt="The Owl and the Pussycat in a pea-green boat" src="data:image/png;base64,BOATIMAGE"></div>`:photo==="joe"?'<div class="pudding-scene"><div id="clip"></div><img class="puddings" alt="" src="data:image/png;base64,PUDDINGIMAGE"></div>':photo?`<img class="clue" src="/photos/${photo}.jpg" alt="${alt}">`:""}
-${state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${host||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
-${host?`<p>${answered} of ${players.length} answered</p><button class="primary" onclick="advance()">${nextLabel}</button>`:''}
+${state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${!state.name||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
+${host?`<p id="answered">${answered} of ${players.length} answered</p><button class="primary" onclick="advance()">${nextLabel}</button>`:''}
 ${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</div>':''}`,true)
 if(photo==='joe'){
   const video=existingVideo||document.createElement('video')

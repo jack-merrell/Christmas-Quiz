@@ -35,7 +35,7 @@ if(url.pathname!='/api')return new Response(PAGE,{headers:{'Content-Type':'text/
 const send=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}})
 const fail=error=>send({error},400)
 if(req.method!='POST'||!req.headers.get('Content-Type')?.startsWith('application/json'))return fail('Invalid request')
-let {id,code,action,name,step,a}=await req.json()
+let {id,code,action,name,hostName,step,a}=await req.json()
 if(typeof id!='string'||!/^[-a-f0-9]{36}$/.test(id))return fail('Invalid session')
 const sql=(s,...p)=>DB.prepare(s).bind(...p)
 const cutoff=Date.now()-86400000
@@ -73,7 +73,15 @@ name=String(name||'').trim()
 if(!name||name.length>22)return fail('Enter a name up to 22 characters.')
 await sql('INSERT OR IGNORE INTO players VALUES(?,?,?)',code,id,name).run()
 }
-const me=host?null:await sql('SELECT name FROM players WHERE room=? AND id=?',code,id).first()
+// Register a playing host only at the start, before the first question opens.
+const playingHost=host && action==='next' && room.step===-1 && step===-1 && hostName!=null
+if(playingHost){
+  name=String(hostName).trim()
+  if(!name||name.length>22)return fail('Enter a name up to 22 characters.')
+  await sql('INSERT OR IGNORE INTO players SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM rooms WHERE code=? AND step=-1)',code,id,name,code).run()
+}
+const me=await sql('SELECT name FROM players WHERE room=? AND id=?',code,id).first()
+if(playingHost && !me)return fail('That name is taken. Try another.')
 if(!host&&!me)return fail(action=='join'?'That name is taken. Try another.':'Join the room to play.')
 if(action==='audio'){
 return new Response(decodeMedia(TRACK),{headers:{'Content-Type':'audio/mpeg','Cache-Control':'private, no-store'}})

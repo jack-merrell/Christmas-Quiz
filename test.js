@@ -4,8 +4,8 @@ import qs from './questions.js'
 import fs from 'node:fs'
 const [h,p,q]=Array.from({length:3},()=>crypto.randomUUID())
 let code
-async function call(id,action,step=-1,a=0){
-const r=await handle(new Request('http://local/api',{method:'POST',headers:{'Content-Type':'application/json','x-step':step},body:JSON.stringify({id,code,action,step,a,name:id===p?'A':'B'})}))
+async function call(id,action,step=-1,a=0,hostName){
+const r=await handle(new Request('http://local/api',{method:'POST',headers:{'Content-Type':'application/json','x-step':step},body:JSON.stringify({id,code,action,step,a,hostName,name:id===p?'A':'B'})}))
 return r.json()
 }
 code=(await call(h,'create')).code
@@ -208,3 +208,68 @@ for(const host of [true,false]){
   assert.match(main.innerHTML,/Grand Theft Auto VI/)
 }
 console.log('Passed music intro for host and player')
+
+// A playing host keeps control, including after reopening the room.
+code=(await call(h,'create')).code
+await call(p,'join')
+for(const bad of ['a','  ','x'.repeat(23)]){
+  assert.ok((await call(h,'next',-1,0,bad)).error)
+  assert.equal((await call(h,'read')).step,-1)
+}
+state=await call(h,'next',-1,0,' Jack ')
+assert.deepEqual(state.players,['A','Jack'])
+assert.equal((await call(h,'read')).name,'Jack')
+for(const [i,row] of qs.entries()){
+  assert.equal(state.number,i+1)
+  assert.equal(state.host,true)
+  assert.equal(state.correct,undefined)
+  assert.equal(state.scores,undefined)
+  if(state.opensAt)Date.now=()=>state.opensAt
+  await call(h,'pick',state.step,(row[2]+1)%4)
+  const saved=await call(h,'pick',state.step,row[2])
+  assert.equal(saved.choice,row[2])
+  assert.equal(saved.answered,1)
+  assert.equal((await call(p,'read')).choice,null)
+  state=await call(h,'next',state.step)
+  Date.now=realNow
+  if(i===9){
+    assert.equal(state.poll,true)
+    await call(h,'pick',state.step,1)
+    state=await call(h,'next',state.step)
+    assert.deepEqual(state.votes,[0,1])
+    assert.deepEqual(state.leaders,['Jack'])
+    state=await call(h,'next',state.step)
+  }
+}
+for(const row of qs){
+  assert.equal(state.choice,row[2])
+  assert.equal(state.reveal,true)
+  state=await call(h,'next',state.step)
+}
+assert.deepEqual(state.scores,[{name:'Jack',score:20},{name:'A',score:0}])
+code=(await call(h,'create')).code
+assert.equal((await call(h,'next')).step,-1)
+assert.equal((await call(h,'next',-1,0,'Jack')).number,1)
+console.log('Passed host play, nickname validation, voting, reveals, scores and solo start')
+
+// Verify lobby opt-in and controls on the host screen.
+for(const playing of [false,true]){
+  const main={querySelector:()=>null}
+  const nodes={'#playAlong':{checked:playing},'#hostName':{value:'Jack'},'#startGame':{},'#startGame button':{}}
+  const sandbox={main,document:{body:{classList:{toggle(){}}},querySelector:key=>nodes[key]},
+    state:{step:-1,host:true,players:['A']},performance:{now:()=>0},offset:0,clearTimeout(){},
+    location:{href:'http://local'},qrcode:()=>({addData(){},make(){},createSvgTag(){return ''}}),
+    act(action,data){assert.equal(action,'next');assert.equal(data.hostName,playing?'Jack':undefined)}}
+  runInNewContext(app.slice(app.indexOf('function escapeName'),app.indexOf('function joinForm'))+
+    app.slice(app.indexOf('function heightControl'),app.indexOf('const room=new URLSearch'))+';render()',sandbox)
+  assert.equal(nodes['#hostName'].hidden,!playing)
+  nodes['#startGame'].onsubmit({preventDefault(){}})
+  for(const mode of ['choice','slider','poll']){
+    sandbox.state={step:400,host:true,name:playing?'Jack':undefined,players:['A'],title:'Test',options:['A'],
+      poll:mode==='poll',range:mode==='slider'?{min:2,max:6,unit:'inches'}:null}
+    runInNewContext('render()',sandbox)
+    assert.equal(main.innerHTML.includes('disabled'),!playing)
+    assert.match(main.innerHTML,/advance\(\)/)
+  }
+}
+console.log('Passed host-only and playing host controls')
