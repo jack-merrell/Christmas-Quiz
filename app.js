@@ -1,5 +1,5 @@
 const main=document.querySelector('main'),msg=document.querySelector('#msg')
-let state,busy=false,serial=0,timer
+let queued,state,busy=false,serial=0,timer
 const id=localStorage.quizId ||= crypto.randomUUID()
 function toast(t){msg.textContent=t;clearTimeout(timer);timer=setTimeout(()=>msg.textContent='',3200)}
 function escapeName(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
@@ -10,7 +10,10 @@ panel(`<h2>Join a game</h2><form id="entry"><label>Room code<input name="code" i
 document.querySelector('#entry').onsubmit=e=>{e.preventDefault();act('join',Object.fromEntries(new FormData(e.target)))}
 }
 async function act(action,data={}){
-if(busy)return
+if(busy){
+if(action==='pick')queued={step:state.step,data}
+return
+}
 const seq=++serial
 busy=action!=='read'
 
@@ -28,7 +31,14 @@ state=s
 history.replaceState(null,'','/?room='+s.code)
 render()
 }catch(e){toast(action==='read'?'Reconnecting…':'Connection interrupted. Please try again.')}
-finally{if(seq===serial)busy=false}
+finally{
+if(seq===serial){
+busy=false
+const pending=queued
+queued=null
+if(pending && pending.step===state?.step)act('pick',pending.data)
+}
+}
 }
 async function copyLink(){try{await navigator.clipboard.writeText(location.href);toast('Invite link copied')}catch{prompt('Copy this invite link',location.href)}}
 function advance(){
@@ -57,8 +67,8 @@ const nextLabel=reveal
   ? (number===total?'Show final scores':'Reveal answer '+(number+1))
   : (number===total?'Reveal answer 1':'Next question')
 panel(`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${title}</h3>${number===2?document.querySelector("#photo").innerHTML:""}
-${options.map((v,i)=>`<button class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${host||reveal||choice!=null?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
-<p>${host?answered+' of '+players.length+' answered':reveal?(choice===correct?'Correct!':choice==null?'No answer submitted.':'Not this time!'):(choice==null?'Tap once to lock in your answer.':'Answer locked in. Waiting for the host…')}</p>
+${options.map((v,i)=>`<button class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${host||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
+<p>${host?answered+' of '+players.length+' answered':reveal?(choice===correct?'Correct!':choice==null?'No answer submitted.':'Not this time!'):(choice==null?'Tap an answer to select it.':'Saved. You can change your answer until the host moves on.')}</p>
 ${host?`<button class="primary" onclick="advance()">${nextLabel}</button>`:reveal?'Waiting for the host…':''}
 ${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</div>':''}`,true)
 }

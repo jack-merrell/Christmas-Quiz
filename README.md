@@ -8,7 +8,7 @@ A family quiz with 20 questions about the year in culture. Everyone plays on the
 
 1. Open the quiz and choose **Host a game**. Keep that tab open as your control screen.
 2. Show the QR code or share the invite link. Players can also choose **Join a game** and enter the six-digit room code. Everyone picks a nickname.
-3. Select **Start quiz**. Players tap once to lock in their answer. There’s no timer. Watch the answer count and select **Next question** when you’re ready.
+3. Select **Start quiz**. Players can change their answer until you advance. Only the last saved choice counts. There’s no timer. Watch the answer count and select **Next question** when you’re ready.
 4. After question 20, select **Reveal answer 1**. Step through the answers together. Each player sees their own pick alongside the correct answer.
 5. Select **Show final scores** to reveal the leaderboard. Each correct answer earns one point.
 

@@ -43,8 +43,8 @@ step=room.step
 const reveal=step>=reviewStart
 const n=reveal?step-reviewStart:Math.floor(step/2)
 if(action=='pick'&&me&&step>=0&&step<end&&!reveal&&Number.isInteger(a)&&a>=0&&a<4){
-const submitted=Number(req.headers.get('x-step'))
-if(submitted===step)await sql('INSERT OR IGNORE INTO picks SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM rooms WHERE code=? AND step=?)',code,id,n,a,code,step).run()
+const submitted=req.headers.get('x-step')
+if(submitted===String(step))await sql('INSERT OR REPLACE INTO picks SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM rooms WHERE code=? AND step=?)',code,id,n,a,code,step).run()
 }
 const {results}=await sql('SELECT players.name,players.id,picks.a FROM players LEFT JOIN picks ON players.id=picks.id AND players.room=picks.room AND picks.n=? WHERE players.room=?',n,code).all()
 const state={code,host,step,name:me?.name,players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
