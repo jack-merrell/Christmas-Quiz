@@ -1,0 +1,45 @@
+# Jack’s End of Year 2026 Quiz
+
+[**Play the quiz**](https://jacks-2026-quiz-night.forpeople-7145.chatgpt.site)
+
+A family quiz with 20 questions about the year in culture. Everyone plays on their own phone. One host sets the pace, and the answers stay secret until the last question is over.
+
+## Host a game
+
+1. Open the quiz and choose **Host a game**. Keep that tab open as your control screen.
+2. Show the QR code or share the invite link. Players can also choose **Join a game** and enter the six-digit room code. Everyone picks a nickname.
+3. Select **Start quiz**. Players tap once to lock in their answer. There’s no timer. Watch the answer count and select **Next question** when you’re ready.
+4. After question 20, select **Reveal answer 1**. Step through the answers together. Each player sees their own pick alongside the correct answer.
+5. Select **Show final scores** to reveal the leaderboard. Each correct answer earns one point.
+
+Lost your tab? Reopen the room link in the same browser on the same device. Rooms expire after 24 hours.
+
+## Run locally
+
+Use Node.js 24 with npm. From the repository root, run
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [localhost on port 4173](http://127.0.0.1:4173) as the host. Open the same address in a private window to join as a player. Regular tabs share a player identity.
+
+The local server only accepts connections from your computer. Use the live link for a game across phones. Restart the server after edits to rebuild the page. Restarting clears local rooms because the development database runs in memory.
+
+## Change a question
+
+Edit [questions.js](questions.js). Each row contains the category, prompt, correct answer index and four options in display order.
+
+```js
+["Music", "Which instrument has 88 keys?", 1, "Violin", "Piano", "Trumpet", "Flute"]
+```
+
+The index starts at zero, so `1` marks option B. The photo in [app.js](app.js) is tied to question 2. If you reorder the questions, move that condition too.
+
+## Test and build
+
+- `node test.js` simulates a host and two players through all questions, answer reveals and final scoring.
+- `npm run build` bundles the page, fonts, photo and server code into `dist/server/index.js`.
+
+The live app runs on a Cloudflare Worker with a D1 database bound as `DB`. The [database schema](drizzle/0000_quiz.sql) defines rooms, players and answers. The Worker serves the page and handles multiplayer requests at `/api`.
