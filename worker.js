@@ -23,7 +23,7 @@ if(range){
 }
 return new Response(bytes,{headers})
 }
-const image=url.pathname.match(/^\/photos\/(legacy|joe|poetry|robot|[0-9]+)\.jpg$/)
+const image=url.pathname.match(/^\/photos\/(legacy|joe|poetry|robot|odyssey|portrait|[0-9]+)\.jpg$/)
 if(image){
 const src=PHOTOS[image[1]]
 if(!src)return new Response('Not found',{status:404})

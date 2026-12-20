@@ -8,7 +8,7 @@ export default [
     "joe", "Joe in a suit and red tie enjoying a bite outdoors", {min:2, max:6, unit:"inches"}],
   ["Film", "Which tech billionaire accused Christopher Nolan’s The Odyssey of following “woke rules” and set out to make a “historically accurate” AI version?",
     1, "Sam Altman", "Elon Musk", "Jeff Bezos", "Mark Zuckerberg",
-    3, "Three warriors in Christopher Nolan’s The Odyssey"],
+    "odyssey", "The Odyssey poster with a warrior in a red-plumed helmet aboard a ship"],
   ["Poetry", "Complete the line\n“They sailed away, for a year and a day,\nTo the land where the _____ grows.”",
     2, "Bramble-Bush", "Crumpet-Tree", "Bong-Tree", "Mulberry-Tree",
     "poetry", "A windswept reader holding a microphone and a sheet of paper outdoors"],
@@ -56,7 +56,7 @@ export default [
     34, "The four streaming services’ logos, in answer order"],
   ["Books", "UK non-fiction sales slumped, but quiz books bucked the trend. Which other type of book had its best sales since the 1990s?",
     0, "Bibles", "Cookery books", "Science books", "DIY manuals",
-    39, "Shelves filled with books"],
+    "portrait", "Painted portrait of a bearded man with a golden halo and a flaming heart"],
   ["Comedy", "“Laughter is a protest scream against death, against the long goodbye.” Which comedian wrote that in All About Me! and turned 100 in June?",
     2, "Dick Van Dyke", "Woody Allen", "Mel Brooks", "John Cleese",
     40, "The four comedians, in answer order"]
