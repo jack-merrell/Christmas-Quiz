@@ -24,10 +24,15 @@ const s=await r.json()
 if(Number.isFinite(s.serverTime)){if(offset==null)offset=s.serverTime-(requestStart+performance.now())/2;delete s.serverTime}
 if(seq!==serial)return
 if(s.error){
-if(action==='read'){state=null;syncMusic();joinForm(data.code);if(s.error.startsWith('Join'))return}
+if(action==='read'){advanceDialog.close();state=null;syncMusic();joinForm(data.code);if(s.error.startsWith('Join'))return}
 toast(s.error);return
 }
 if(JSON.stringify(state)===JSON.stringify(s))return
+// The dialog stays mounted while the underlying question refreshes.
+if(advanceDialog.open){
+  if(!s.host || s.step!==state.step || s.code!==state.code)advanceDialog.close()
+  else updateAdvanceDialog(s)
+}
 if(state&&state.step!==s.step){window.scrollTo(0,0)}
 // Keep the host's nickname and focus while the lobby fills up.
 if(s.host && s.step===-1 && state?.step===-1 && s.code===state.code){
@@ -67,9 +72,33 @@ if(pending && pending.step===state?.step)act('pick',pending.data)
 }
 }
 async function copyLink(){try{await navigator.clipboard.writeText(location.href);toast('Invite link copied')}catch{prompt('Copy this invite link',location.href)}}
+const advanceDialog=document.querySelector('#advanceDialog')
+const waitButton=document.querySelector('#waitButton')
+const proceedButton=document.querySelector('#proceedButton')
+function updateAdvanceDialog(s){
+  const remaining=s.players.length-s.answered
+  const verb=s.poll?'voted':'answered'
+  document.querySelector('#advanceTitle').textContent=s.poll?'Close voting?':'Close question '+s.number+'?'
+  document.querySelector('#advanceStatus').textContent=remaining===0
+    ? 'Everyone has '+verb+'!'
+    : (remaining===1?'1 player hasn’t ':remaining+' players haven’t ')+verb+' yet.'
+  waitButton.textContent=remaining?'Keep waiting':'Go back'
+  proceedButton.textContent=s.poll?'Reveal results':s.number===s.total?'Reveal answers':'Next question'
+}
 function advance(){
-if(state.step>=0&&!state.reveal&&state.answered<state.players.length&&!confirm(state.poll?'Some players haven’t voted yet. Reveal the results anyway?':'Some players haven’t answered yet. Close this question anyway?'))return
-act('next')
+  if(busy || !state?.host || advanceDialog.open)return
+  if(state.step>=0 && !state.reveal && state.answered<state.players.length){
+    updateAdvanceDialog(state)
+    advanceDialog.showModal()
+    return
+  }
+  act('next')
+}
+waitButton.onclick=()=>advanceDialog.close()
+proceedButton.onclick=()=>{
+  if(!advanceDialog.open)return
+  advanceDialog.close()
+  act('next')
 }
 function showHeight(input,value){
   input.value=value
@@ -108,10 +137,10 @@ function countryMap(){
   const {options,reveal,name,photo,alt}=state
   const labels=options.map((place,i)=>`<button type="button" data-country="${place}" value="${i}" ${reveal||!name?'disabled':''}>${place}<span aria-hidden="true"></span></button>`).join('')
   return `<div class="geography${reveal?' solution':''}">
+    <img src="/photos/${photo}.jpg" alt="${alt}" width="700" height="360">
     <div class="country-map" role="group" aria-label="Choose a country">
       <!--EARRINGS_MAP-->${labels}
     </div>
-    <img src="/photos/${photo}.jpg" alt="${alt}" width="700" height="360">
   </div>`
 }
 function bindCountryMap(){

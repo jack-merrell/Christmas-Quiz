@@ -158,9 +158,9 @@ main:has(.host-lobby){padding-block:22px 30px;grid-template-columns:minmax(0,1fr
 #racePlay{position:absolute;right:10px;bottom:10px;width:auto;font-size:14px;background:var(--yellow);padding:8px 13px;box-shadow:0 2px var(--ink);border-radius:22px}
 #racePlay[hidden]{display:none}
 /* Zendaya earrings round */
-.geography{display:flex;align-items:center;justify-content:center;gap:16px;margin:16px auto 6px}
-.geography img{width:39%;height:auto;border:2px solid var(--ink);border-radius:14px}
-.country-map{position:relative;width:min(100%,480px);background:#bbe6fa;border:2.5px solid var(--ink);border-radius:18px;box-shadow:2px 3px var(--ink);overflow:hidden;container-type:inline-size;isolation:isolate}
+.geography{display:flex;flex-direction:column;align-items:center;gap:12px;margin:16px auto 6px}
+.geography img{width:min(78%,32svh,265px);height:auto;border:2px solid var(--ink);border-radius:14px}
+.country-map{position:relative;width:min(100%,clamp(300px,48svh,480px));background:#bbe6fa;border:2.5px solid var(--ink);border-radius:18px;box-shadow:2px 3px var(--ink);overflow:hidden;container-type:inline-size;isolation:isolate}
 .country-map svg{display:block;width:100%;stroke-linejoin:round;stroke-linecap:round;fill-rule:evenodd}
 .country-map .land{fill:var(--cream);stroke:#b4aebf;stroke-width:1.2}
 .country-map g[data-country]{fill:#bda6ff;stroke:#432593;stroke-width:2;cursor:pointer}
@@ -179,13 +179,42 @@ main:has(.host-lobby){padding-block:22px 30px;grid-template-columns:minmax(0,1fr
 .country-map button[data-status]:not([data-status=""]){background:var(--highlight)}
 .country-map g[data-status]:not([data-status=""]){fill:var(--highlight);stroke:var(--ink);stroke-width:3}
 .country-map:has(button:disabled) g[data-country]{cursor:default}
-@media(max-width:620px){
- .geography{flex-direction:column-reverse;gap:12px}
- .geography.solution{flex-direction:column}
- .geography img{width:min(78%,32svh,265px)}
-}
+#advanceDialog{width:min(calc(100% - 40px),430px);padding:22px clamp(16px,5vw,26px) 29px;color:var(--ink);background:white;text-align:center;border:3px solid;border-radius:24px;box-shadow:5px 6px var(--ink)}
+#advanceDialog::backdrop{background:rgba(25,22,39,.6);backdrop-filter:blur(3px)}
+.wait-icon{display:block;width:110px;margin:0 auto 14px}
+#advanceTitle{font-size:clamp(30px,8vw,38px)}
+#advanceStatus{font-size:16px;line-height:1.35;margin:12px auto 23px;text-wrap:balance}
+.advance-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.advance-actions button{font-size:16px;min-height:50px;padding:10px 6px;border-radius:14px;box-shadow:0 4px var(--ink)}
+#waitButton{background:var(--cream)}
+.advance-actions button:focus-visible{outline:3px solid var(--purple);outline-offset:5px}
+.advance-actions button:active{box-shadow:none}
+@media(max-width:385px){.advance-actions{grid-template-columns:1fr;gap:14px}}
+@media(max-height:400px){.wait-icon{display:none}}
 </style></head><body>
-<main></main><button id="enableMusic" hidden>Tap to play music</button><div role="status" id="msg"></div>
+<main></main>
+<dialog id="advanceDialog" aria-labelledby="advanceTitle" aria-describedby="advanceStatus">
+  <svg class="wait-icon" viewBox="0 0 120 78" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20 14v12m-6-6h12M102 52l7 7m0-7-7 7" stroke-width="4" stroke="#fc729c"/>
+    <path d="M11 48l10-5-1 8 10-4M95 20l8-9" stroke-width="4" stroke="var(--purple)"/>
+    <circle cx="96" cy="35" r="3" fill="var(--yellow)" stroke="none"/>
+    <g transform="rotate(10 60 39)" stroke-width="3">
+      <path fill="var(--cream)" d="M41 13h38c0 18-14 21-14 26s14 8 14 26H41c0-18 14-21 14-26S41 31 41 13Z"/>
+      <path fill="var(--yellow)" stroke="none" d="M46 23h28c-3 7-12 10-12 16h-4c0-6-9-9-12-16ZM44 64q16-23 32 0Z"/>
+      <path stroke="#ef9e14" stroke-dasharray="1 5" d="M60 41v10"/>
+      <path d="M51 31q-4-3-5-8" stroke="white" stroke-width="2"/>
+      <rect x="36" y="5" width="48" height="10" rx="5" fill="#a582ff"/>
+      <rect x="36" y="63" width="48" height="10" rx="5" fill="#a582ff"/>
+    </g>
+  </svg>
+  <h2 id="advanceTitle"></h2>
+  <p id="advanceStatus" aria-live="polite"></p>
+  <div class="advance-actions">
+    <button autofocus id="waitButton">Keep waiting</button>
+    <button class="primary" id="proceedButton"></button>
+  </div>
+</dialog>
+<button id="enableMusic" hidden>Tap to play music</button><div role="status" id="msg"></div>
 <template id="home"><div class="home">
 <div class="poster">
 <svg class="art star" viewBox="0 0 220 230" stroke="#191627" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none">
