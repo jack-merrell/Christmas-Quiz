@@ -168,6 +168,11 @@ async function leaderboardPng(rows,max,page,pages){
     }
   })
   text('Out of '+max+' points'+(pages>1?'   •   '+(page+1)+' / '+pages:''),540,top+count*height+222,'800 39px DM',900)
+  const domain='merrellchristmasquiz.online'
+  const baseline=top+count*height+272
+  text(domain,540,baseline,'600 31px DM',900,'#5731c6')
+  const width=g.measureText(domain).width
+  box(540-width/2,baseline+18,width,2,1,'#5731c6')
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG export failed')),'image/png'))
 }
 

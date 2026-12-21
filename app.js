@@ -556,7 +556,9 @@ const nextLabel=reveal
 const controls=`${category==='Fake News'?newsCards():state.ranking?rankCards():state.tapMap?countryMap():state.range?.scale?mileControl():state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${!state.name||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
 ${host?`<p id="answered">${answered} of ${players.length} answered</p><button class="primary" onclick="advance()">${nextLabel}</button>`:''}
 ${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</div>':''}`
-const heading=`<div class="tag${reveal?' review-tag':''}">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${prompt}</h3>`
+// Polls and answer changes can redraw the same card. Animate only on arrival.
+const entering=main.querySelector('[data-card]')?.dataset.card!==clipKey
+const heading=`<div data-card="${clipKey}" class="tag${entering?' entering':''}${reveal?' review-tag':''}">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${prompt}</h3>`
 if(state.ranking){
   panel(heading+controls,true)
   if(name&&!reveal)bindRanks()
