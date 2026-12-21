@@ -66,7 +66,9 @@ for(const a of [-1,2.5,5])assert.equal((await call(p,'pick',step,a)).choice,4)
 }else assert.deepEqual(state.options,qs[i].slice(3,7))
 if(i===12){
   assert.deepEqual(state.ranking,qs[i][11])
-  assert.notEqual(state.initial,c)
+  assert.equal(state.initial,12345)
+  assert.deepEqual(state.ranking,[...state.ranking].sort())
+  assert.equal(state.answered,0)
   assert.equal(state.points,undefined)
   assert.equal((await call(p,'pick',step,11234)).choice,null)
  }else if(i===19){

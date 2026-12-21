@@ -150,14 +150,7 @@ if(reveal && questions[n][10]){
 // A precision slider needs only its bounds, not thousands of option labels.
 const options=range?.scale ? [] : range ? Array.from({length:optionCount},(_,i)=> (range.min+i)+' '+range.unit) : [A,B,C,D]
 if(ranking){
-  const order=[1,2,3,4,5]
-  let seed=room.created
-  for(let i=5;i>1;i--){
-    const j=seed%i
-    seed=Math.floor(seed/i)
-    ;[order[i-1],order[j]]=[order[j],order[i-1]]
-  }
-  if(Number(order.join(''))===correct)order.reverse()
+  const order=ranking.map((_,i)=>i+1).sort((a,b)=>ranking[a-1].localeCompare(ranking[b-1],'en'))
   state.ranking=ranking
   state.initial=Number(order.join(''))
   if(reveal)state.points=points(n,state.choice)
