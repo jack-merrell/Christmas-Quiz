@@ -27,10 +27,7 @@ h1 span{display:block;width:fit-content;margin:auto}
 h1 .year{font-size:1.13em;color:#8756ff;-webkit-text-stroke:.018em var(--ink);text-shadow:.025em .04em var(--ink);word-spacing:.035em}
 h1 .topper{position:relative;width:4.4em;margin-bottom:.04em}
 .topper img{display:block;width:100%}
-h1 .jack{position:absolute;top:8%;right:63%;font:1000 .39em/.99 DM;letter-spacing:-.055em;border:.06em solid var(--ink);border-radius:100px;background:var(--yellow);padding:.12em .48em;transform:rotate(-5deg);box-shadow:0 .08em var(--ink);margin-bottom:.19em}
-.art{width:21%;position:absolute;top:54%;z-index:-1}
-.star{left:0;transform:rotate(-12deg)}
-.buzz{right:0;transform:rotate(13deg);top:57%}
+h1 .jack{position:absolute;bottom:1%;right:51%;font:1000 .39em/.99 DM;letter-spacing:-.055em;border:.06em solid var(--ink);border-radius:100px;background:var(--yellow);padding:.12em .48em;transform:rotate(-5deg);box-shadow:0 .08em var(--ink)}
 .actions{gap:18px;margin-top:clamp(40px,5vw,64px)}
 .actions button{width:230px;height:68px;font-size:21px}
 .actions svg{width:26px;height:26px}
@@ -57,8 +54,8 @@ h3{font-size:clamp(21px,4vw,29px);letter-spacing:-.8px;line-height:1.18;margin:1
 #msg{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:12px;color:white;background:var(--ink);width:max-content;max-width:90%;z-index:3}
 #msg:not(:empty){display:block}
 @media(max-width:700px){
-h1{font-size:13.4vw}.art{width:24%;top:-21%}.star{left:1%}.buzz{right:2%;top:-15%}
-h1 .jack{font-size:.39em}.art{display:none}h1 .topper{width:5.4em}
+h1{font-size:13.4vw}
+h1 .topper{width:5.4em}
 .actions{flex-direction:column;gap:16px}.actions button{width:min(100%,330px);height:60px;font-size:19px}
 .doodles{height:90%;top:-14%}h2{font-size:38px}
 }
@@ -304,20 +301,6 @@ main:has(.host-lobby){padding-block:22px 30px;grid-template-columns:minmax(0,1fr
 <button id="enableMusic" hidden>Tap to play music</button><div role="status" id="msg"></div>
 <template id="home"><div class="home">
 <div class="poster">
-<svg class="art star" viewBox="0 0 220 230" stroke="#191627" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none">
-<path d="M77 140q-4 35-30 46m78-40q1 33 30 45" stroke-width="9"/>
-<path fill="#9066ff" d="M60 180q-8-14-18-10q-23-23-31 1q-3 13 28 35q8 5 21-26Zm82 11q8-16 19-6q32-14 33 9q1 13-50 12Z"/>
-<path fill="#ffcb35" d="M100 19Q107 4 116 22l22 48 53 4q23 2 5 18l-42 36 10 52q4 18-13 9l-46-28-49 24q-16 8-11-12l13-50-38-38q-16-17 7-17l50-1Z"/>
-<g fill="#191627"><ellipse cx="91" cy="94" rx="4" ry="11"/><ellipse cx="124" cy="94" rx="4" ry="11"/></g>
-<path d="M79 115q25 41 55 2"/><path stroke="#ff7968" stroke-width="10" d="M66 108h7m65 0h7"/>
-</svg>
-<svg class="art buzz" viewBox="0 0 230 210" stroke="#191627" stroke-width="5" stroke-linejoin="round">
-<path fill="#191627" d="M16 128v26a99 39 0 0 0 198 0v-26Z"/><path fill="#9770ff" d="M16 122v23a99 39 0 0 0 198 0v-23Z"/><ellipse cx="115" cy="121" rx="99" ry="39" fill="#bea4ff"/>
-<ellipse cx="115" cy="116" rx="78" ry="30" fill="#191627"/>
-<path fill="#ff668b" d="M42 109V88a73 56 0 0 1 146 0v21a73 29 0 0 1-146 0Z"/>
-<path fill="#ff8eb2" d="M42 88a73 56 0 0 1 146 0a73 29 0 0 1-146 0Z"/>
-<path d="M69 76q8-19 30-22" stroke="#fff9e9" stroke-width="11" fill="none" stroke-linecap="round"/>
-</svg>
 <h1><span class="topper"><img alt="" src="data:image/webp;base64,JACKSTICKER"><span class="jack">Jack’s</span></span><span>End of Year</span><span class="year">2026 Quiz</span></h1>
 </div>
 <svg class="doodles" viewBox="0 0 1000 520" fill="none" stroke-width="9" stroke-linecap="round">
