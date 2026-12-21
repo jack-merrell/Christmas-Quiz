@@ -239,13 +239,11 @@ function mileControl(){
 }
 function newsCards(){
   const {options,correct,choice,name,reveal,fact}=state
-  const sections=['Ohio','On the road','London','Germany']
   return `<div class="papers">${options.map((story,i)=>{
     const picked=choice===i
     const verdict=correct===i?'right':picked?(reveal?'wrong':'selected'):''
     return `<button class="option paper ${verdict}" aria-pressed="${picked}" onclick="act('pick',{a:${i}})" ${!name||reveal?'disabled':''}>
-      <span class="byline"><b>${'ABCD'[i]}</b>${sections[i]} <span>${correct===i?'✓':picked?(reveal?'✕':'●'):''}</span></span>
-      <span class="press-photo" aria-hidden="true"></span><span>${story}</span>${correct===i?'<strong class="stamp">Fake news</strong>':''}
+      <span class="press-photo"><b>${'ABCD'[i]}</b><span>${correct===i?'✓':picked?(reveal?'✕':'●'):''}</span></span><span>${story}</span>${correct===i?'<strong class="stamp">Fake news</strong>':''}
     </button>`
   }).join('')}</div>${reveal?`<p class="news-fact">${fact}</p>`:''}`
 }

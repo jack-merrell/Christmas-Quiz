@@ -224,11 +224,9 @@ main:has(.host-lobby){padding-block:22px 30px;grid-template-columns:minmax(0,1fr
 .papers{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:20px auto}
 .wide button.paper{display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;margin:0;border-radius:10px;padding:12px;font:700 19px/1.18 Georgia,serif}
 .paper:not(.selected,.right,.wrong){background:#fffaf0}
-.byline{display:flex;align-items:center;gap:9px;border-bottom:3px double;margin-bottom:7px;padding-bottom:6px;font:900 12px DM,sans-serif;letter-spacing:1px;text-transform:uppercase}
-.byline span{margin-left:auto}
-.byline b{padding:3px 7px;background:var(--ink);color:white;border-radius:5px}
 .stamp{display:block;width:fit-content;margin:7px auto 0;transform:rotate(-5deg);border:3px solid #ae173a;color:#ae173a;background:#fff9e9;padding:2px 7px;font:1000 15px DM,sans-serif;text-transform:uppercase}
-.press-photo{display:block;width:100%;aspect-ratio:3/2;background:url(/photos/press.jpg) 0 0 / 201% 201% no-repeat;margin-bottom:7px}
+.press-photo b,.press-photo span:not(:empty){display:grid;place-items:center;border-radius:50%;padding:0;background:var(--ink);color:white;border:2px solid var(--cream);width:clamp(23px,6vw,32px);aspect-ratio:1;font:900 clamp(13px,3.5vw,18px)/1 DM,sans-serif}
+.press-photo{display:flex;justify-content:space-between;align-items:flex-start;padding:4px;width:100%;aspect-ratio:3/2;background:url(/photos/press.jpg) 0 0 / 201% 201% no-repeat;margin-bottom:7px}
 .paper:nth-child(2) .press-photo{background-position:100% 0}
 .paper:nth-child(3) .press-photo{background-position:0 100%}
 .paper:nth-child(4) .press-photo{background-position:100% 100%}
@@ -236,12 +234,9 @@ main:has(.host-lobby){padding-block:22px 30px;grid-template-columns:minmax(0,1fr
 @media(max-width:540px){
 .papers{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px auto}
 .wide button.paper{font-size:clamp(14px,3.85vw,17px);padding:6px;overflow-wrap:anywhere}
-.paper .byline{gap:3px;letter-spacing:0;font-size:10px}
-.byline b{padding:2px 4px}
 .stamp{font-size:12px;padding:2px 3px}
 .playing main:has(.papers){padding-inline:10px}
 .playing .wide:has(.papers){padding:11px}
-.byline{margin-bottom:4px;padding-bottom:3px;font-size:11px}
 }
 </style></head><body>
 <main></main>
