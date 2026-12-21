@@ -1,11 +1,11 @@
 import fs from 'node:fs'
-import questions,{previousTV,previousTravel,previousFilm} from './questions.js'
+import questions,{previousTV,previousTravel,previousComedy,previousFilm} from './questions.js'
 import legacy from './legacy-questions.js'
 
 const read=f=>fs.readFileSync(f,'utf8')
 const base64=f=>fs.readFileSync(f).toString('base64')
 const font=f=>base64('node_modules/@fontsource'+f)
-const photos=Object.fromEntries([...questions,previousTV,previousTravel,previousFilm].filter(row=>row[7]).map(row=>[row[7],base64(row[7]==='joe'?'joe.jpg':'photos/'+row[7]+'.jpg')]))
+const photos=Object.fromEntries([...questions,previousTV,previousTravel,previousComedy,previousFilm].filter(row=>row[7]).map(row=>[row[7],base64(row[7]==='joe'?'joe.jpg':'photos/'+row[7]+'.jpg')]))
 for(let i=1;i<=5;i++)photos['athlete'+i]=base64('photos/athlete'+i+'.jpg')
 photos.legacy=base64('joni.jpg')
 const page=read('index.html')
@@ -15,6 +15,6 @@ const page=read('index.html')
   .replace('/*APP*/',()=>read('music.js')+'\n'+read('app.js').replace('<!--EARRINGS_MAP-->',()=>read('earrings-map.svg')).replace('PUDDINGIMAGE',base64('puddings.png')).replace('<!--CREDITS-->',read('athlete-credits.html')).replace('BOATIMAGE',base64('boat.png')))
 
 fs.mkdirSync('dist/server',{recursive:true})
-const constants={previousTV,previousTravel,previousFilm,OWL:base64('owl.mp4'),HINT:base64('race-Hint.mp4'),FINISH:base64('race-Answer.mp4'),FAVICON:base64('favicon.ico'),VIDEO:base64('joe.mp4'),TRACK:base64('music.mp3'),PAGE:page,PHOTOS:photos,currentQuestions:questions,legacyQuestions:legacy}
+const constants={previousTV,previousTravel,previousComedy,previousFilm,OWL:base64('owl.mp4'),HINT:base64('race-Hint.mp4'),FINISH:base64('race-Answer.mp4'),FAVICON:base64('favicon.ico'),VIDEO:base64('joe.mp4'),TRACK:base64('music.mp3'),PAGE:page,PHOTOS:photos,currentQuestions:questions,legacyQuestions:legacy}
 const prefix=Object.entries(constants).map(([name,value])=>'const '+name+'='+JSON.stringify(value)+';').join('\n')
 fs.writeFileSync('dist/server/index.js',prefix+'\n'+read('worker.js'))

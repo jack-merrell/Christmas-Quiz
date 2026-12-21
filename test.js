@@ -69,6 +69,10 @@ if(i===12){
   assert.notEqual(state.initial,c)
   assert.equal(state.points,undefined)
   assert.equal((await call(p,'pick',step,11234)).choice,null)
+ }else if(i===19){
+  assert.equal(state.category,'Fake News')
+  assert.equal(state.fact,undefined)
+  assert.match(state.options[3],/German supermarket/)
 }else{
 assert.equal(state.photo,qs[i][7])
 assert.ok(state.alt)
@@ -145,6 +149,9 @@ assert.equal(state.musicStart,null)
 if(i===12){
   assert.equal((await call(p,'read')).points,5)
   assert.equal((await call(q,'read')).points,0)
+ }else if(i===19){
+  assert.equal(c,3)
+  assert.match(state.fact,/34 laps/)
 }else assert.equal(state.photo,qs[i][7])
 assert.equal(state.correct,c)
 if(i===13){
@@ -400,3 +407,6 @@ assert.equal(state.maxScore,24)
 assert.equal(state.scores[0].score,3)
 db.prepare('UPDATE rooms SET step=826 WHERE code=?').run(code)
 assert.equal((await call(h,'read')).category,'Travel')
+
+db.prepare('UPDATE rooms SET step=940 WHERE code=?').run(code)
+assert.equal((await call(h,'read')).category,'Comedy')

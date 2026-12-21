@@ -221,6 +221,19 @@ main:has(.host-lobby){padding-block:22px 30px;grid-template-columns:minmax(0,1fr
 .credits{font-size:12px;margin:15px auto 0;color:#696477;line-height:1.6}
 .credits summary{cursor:pointer}
 @media(max-width:360px){.athlete{gap:4px;padding:4px}.headshot{width:36px;height:36px}.athlete button{width:32px}}
+.papers{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:20px auto}
+.wide button.paper{display:block;margin:0;border-radius:10px;padding:12px;font:700 19px/1.18 Georgia,serif}
+.paper:not(.selected,.right,.wrong){background:#fffaf0}
+.byline{display:flex;align-items:center;gap:9px;border-bottom:3px double;margin-bottom:7px;padding-bottom:6px;font:900 12px DM,sans-serif;letter-spacing:1px;text-transform:uppercase}
+.byline span{margin-left:auto}
+.byline b{padding:3px 7px;background:var(--ink);color:white;border-radius:5px}
+.stamp{display:block;width:fit-content;margin:7px auto 0;transform:rotate(-5deg);border:3px solid #ae173a;color:#ae173a;background:#fff9e9;padding:2px 7px;font:1000 15px DM,sans-serif;text-transform:uppercase}
+.news-fact{font-size:16px;text-wrap:balance}
+@media(max-width:540px){
+.papers{grid-template-columns:1fr;gap:9px;margin:12px auto}
+.wide button.paper{font-size:16px;padding:9px 10px}
+.byline{margin-bottom:4px;padding-bottom:3px;font-size:11px}
+}
 </style></head><body>
 <main></main>
 <dialog id="advanceDialog" aria-labelledby="advanceTitle" aria-describedby="advanceStatus">

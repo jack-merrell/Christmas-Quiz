@@ -237,6 +237,18 @@ function mileControl(){
     <div class="time-rule">1 point if you’re within ${tolerance/scale} ${tolerance===scale?'second':'seconds'}</div>
   </div>`
 }
+function newsCards(){
+  const {options,correct,choice,name,reveal,fact}=state
+  const sections=['Ohio','On the road','London','Germany']
+  return `<div class="papers">${options.map((story,i)=>{
+    const picked=choice===i
+    const verdict=correct===i?'right':picked?(reveal?'wrong':'selected'):''
+    return `<button class="option paper ${verdict}" aria-pressed="${picked}" onclick="act('pick',{a:${i}})" ${!name||reveal?'disabled':''}>
+      <span class="byline"><b>${'ABCD'[i]}</b>${sections[i]} <span>${correct===i?'✓':picked?(reveal?'✕':'●'):''}</span></span>
+      <span>${story}</span>${correct===i?'<strong class="stamp">Fake news</strong>':''}
+    </button>`
+  }).join('')}</div>${reveal?`<p class="news-fact">${fact}</p>`:''}`
+}
 function rankCards(){
   const {ranking,choice,initial,correct,reveal,name,points}=state
   const play=name&&!reveal
@@ -449,7 +461,7 @@ const existingVideo=main.querySelector('video[data-round="'+photo+'"]')
 const nextLabel=reveal
   ? (number===total?'Show final scores':'Reveal answer '+(number+1))
   : (number===total?'Reveal answer 1':'Next question')
-const controls=`${state.ranking?rankCards():state.tapMap?countryMap():state.range?.scale?mileControl():state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${!state.name||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
+const controls=`${category==='Fake News'?newsCards():state.ranking?rankCards():state.tapMap?countryMap():state.range?.scale?mileControl():state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${!state.name||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
 ${host?`<p id="answered">${answered} of ${players.length} answered</p><button class="primary" onclick="advance()">${nextLabel}</button>`:''}
 ${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</div>':''}`
 const heading=`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${prompt}</h3>`

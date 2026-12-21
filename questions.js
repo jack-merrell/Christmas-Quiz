@@ -58,9 +58,12 @@ export default [
   ["Books", "UK non-fiction sales slumped, but quiz books bucked the trend. Which other type of book had its best sales since the 1990s?",
     0, "Bibles", "Cookery books", "Science books", "DIY manuals",
     39, "Shelves filled with books"],
-  ["Comedy", "“Laughter is a protest scream against death, against the long goodbye.” Which comedian wrote that in All About Me! and turned 100 in June?",
-    2, "Dick Van Dyke", "Woody Allen", "Mel Brooks", "John Cleese",
-    40, "The four comedians, in answer order"]
+  ["Fake News", "Three of these stories happened in 2026. Which one did we make up?",
+    3, "Fiona the hippo swallowed a visitor’s hat after a ceiling fan flung it into her enclosure.",
+    "Police pulled over a driver who was buttering a bagel while steering with his knees.",
+    "Runners completed a marathon inside IKEA and had to assemble their own medals.",
+    "A German supermarket opened a checkout lane for shoppers who promised not to make small talk.",
+    null, null, null, "The IKEA runners really did run 34 laps of the Croydon store. They got meatballs at the finish, too."]
 ]
 
 // Preserve scores in rooms started before the freeze frame update.
@@ -76,3 +79,7 @@ export const previousFilm=["Film", "Ramayana: Rise of a Legend opened in Novembe
 export const previousTravel=["Travel", "Despite co-hosting the World Cup, the US expected fewer overseas visitors in 2026. Which country sent slightly more visitors to the US in the first nine months of 2026 than in the same period in 2025?",
     0, "Japan", "UK", "Brazil", "Italy",
     26, "Travellers walking through an airport terminal"]
+
+export const previousComedy=["Comedy", "“Laughter is a protest scream against death, against the long goodbye.” Which comedian wrote that in All About Me! and turned 100 in June?",
+    2, "Dick Van Dyke", "Woody Allen", "Mel Brooks", "John Cleese",
+    40, "The four comedians, in answer order"]
