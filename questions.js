@@ -57,7 +57,7 @@ export default [
     34, "The four streaming services’ logos, in answer order"],
   ["Books", "UK non-fiction sales slumped, but quiz books bucked the trend. Which other type of book had its best sales since the 1990s?",
     0, "Bibles", "Cookery books", "Science books", "DIY manuals",
-    "portrait", "Painted portrait of a bearded man with a golden halo and a flaming heart"],
+    39, "Shelves filled with books"],
   ["Comedy", "“Laughter is a protest scream against death, against the long goodbye.” Which comedian wrote that in All About Me! and turned 100 in June?",
     2, "Dick Van Dyke", "Woody Allen", "Mel Brooks", "John Cleese",
     40, "The four comedians, in answer order"]
