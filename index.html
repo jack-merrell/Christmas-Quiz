@@ -219,7 +219,7 @@ main:has(.host-lobby){padding-block:22px 30px;grid-template-columns:minmax(0,1fr
 .grip:focus-visible{outline:2px solid var(--purple)}
 .athlete small{white-space:nowrap}
 .credits{font-size:12px;margin:15px auto 0;color:#696477;line-height:1.6}
-.credits summary{cursor:pointer}
+.credits{display:inline-block;text-underline-offset:3px}
 @media(max-width:360px){.athlete{gap:4px;padding:4px}.headshot{width:36px;height:36px}.ranks{column-gap:8px}.grip{width:26px}}
 .papers{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:20px auto}
 .wide button.paper{display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;margin:0;border-radius:10px;padding:12px;font:700 19px/1.18 Georgia,serif}
@@ -288,5 +288,5 @@ main:has(.host-lobby){padding-block:22px 30px;grid-template-columns:minmax(0,1fr
 </svg>
 <div class="actions"><button class="primary" onclick="joinForm()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2q0-5 7-5t7 5v2M16 4q6 3 0 7M18 14q5 1 4 7"/></svg>Join a game</button>
 <button class="gold" onclick="act('create')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11ZM5 21h14"/></svg>Host a game</button></div>
-</div></template>
+<a class="credits" href="/credits">Credits</a></div></template>
 <script>/*QR*/</script><script>/*APP*/</script></body></html>

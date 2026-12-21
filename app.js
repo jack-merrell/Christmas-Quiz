@@ -262,7 +262,7 @@ function rankCards(){
       <b>${athlete}</b>
       ${play?`<span class="grip" tabindex="0" role="slider" aria-label="${athlete} rank" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="5" aria-valuenow="${i+1}"><svg width="18" height="26" viewBox="0 0 18 26" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="2.5"/><circle cx="13" cy="5" r="2.5"/><circle cx="5" cy="13" r="2.5"/><circle cx="13" cy="13" r="2.5"/><circle cx="5" cy="21" r="2.5"/><circle cx="13" cy="21" r="2.5"/></svg></span>`:reveal&&name?`<small>${mine===i+1?'✓ +1':mine?'You #'+mine:'—'}</small>`:''}
     </div>`
-  }).join('')}</div><!--CREDITS-->`
+  }).join('')}</div>`
 }
 function bindRanks(){
   const list=main.querySelector('.ranks')
