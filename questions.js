@@ -21,7 +21,7 @@ export default [
   ["Film", "In September, Tom Holland’s films passed $15.5 billion at the box office. Who did he overtake as the highest-grossing actor of all time?",
     0, "Zoe Saldaña", "Samuel L. Jackson", "Tom Cruise", "Scarlett Johansson",
     9, "Tom Holland in Spider-Man: Brand New Day"],
-  ["Books", "Which jailed former president joined a reading scheme in January that cuts four days off a sentence for each book read?",
+  ["Politics", "Which former president joined a prison book club in January that knocks four days off his sentence for every book he reads?",
     3, "France’s Nicolas Sarkozy", "South Korea’s Yoon Suk Yeol", "Venezuela’s Nicolás Maduro", "Brazil’s Jair Bolsonaro",
     10, "The four former presidents, in answer order"],
   ["Fashion", "Zendaya’s earrings at a London photocall for The Odyssey may contain artefacts up to 3,000 years old. Which country are they from?",
