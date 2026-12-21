@@ -169,10 +169,43 @@ function heightControl(){
 function formatSeconds(value){
   return (value/100).toFixed(2)+' s'
 }
-function adjustTime(delta){
-  const input=document.querySelector('#height')
-  input.value=Number(input.value)+delta
-  chooseHeight(input)
+// Track relative motion after the initial tap. Keep fractional hundredths
+// between events so even very small movements accumulate on high-refresh phones.
+function bindMileSlider(){
+  const track=document.querySelector('.mile-track')
+  const input=track.querySelector('input')
+  const min=Number(input.min),max=Number(input.max)
+  let drag=null
+  function setTime(value){
+    drag.value=Math.max(min,Math.min(max,value))
+    const next=Math.round(drag.value)
+    if(next===input.valueAsNumber && input.classList.contains('chosen'))return
+    input.value=next
+    chooseHeight(input)
+  }
+  track.onpointerdown=e=>{
+    if(drag || !e.isPrimary || e.button!==0)return
+    e.preventDefault()
+    track.setPointerCapture(e.pointerId)
+    input.focus({preventScroll:true})
+    const rect=input.getBoundingClientRect()
+    const rate=(max-min)/(rect.width-32)
+    const target=min+(e.clientX-rect.left-16)*rate
+    const value=input.valueAsNumber
+    drag={id:e.pointerId,x:e.clientX,t:e.timeStamp,value,rate}
+    setTime(Math.abs(target-value)<=16*rate ? value : target)
+  }
+  track.onpointermove=e=>{
+    if(!drag || drag.id!==e.pointerId)return
+    const dx=e.clientX-drag.x
+    const speed=Math.abs(dx)/Math.max(1,e.timeStamp-drag.t)
+    // Slow drags move one hundredth per two pixels. Fast swipes use the full scale.
+    const fraction=Math.min(1,Math.max(0,(speed-.08)/.52))
+    setTime(drag.value+dx*(.5+(drag.rate-.5)*fraction*fraction))
+    drag.x=e.clientX
+    drag.t=e.timeStamp
+  }
+  track.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null}
 }
 function mileControl(){
   const {choice,correct,reveal,range:{min,max,tolerance,scale}}=state
@@ -189,11 +222,12 @@ function mileControl(){
   const label=choice==null?'Pick a time':time
   return `<div class="measure mile">
     ${state.name?`<output id="heightValue" for="height">${label}</output>`:''}
+    <div class="mile-track">
     <input type="range" id="height" aria-label="Mile time in seconds" aria-valuetext="${time}"
       class="${choice==null?'':'chosen'}" min="${min}" max="${max}" step="1" value="${value}"
       ${state.name?'':'disabled'} oninput="chooseHeight(this)" onclick="if(!this.classList.contains('chosen'))chooseHeight(this)">
+    </div>
     <div class="ticks" aria-hidden="true">${[min,(min+max)/2,max].map(t=>`<span>${t/scale}s</span>`).join('')}</div>
-    ${state.name?`<div class="fine-time">${[-10,-1,1,10].map(delta=>`<button type="button" aria-label="${delta<0?'Subtract':'Add'} ${(Math.abs(delta)/scale).toFixed(2)} seconds" onclick="adjustTime(${delta})">${delta<0?'−':'+'}${(Math.abs(delta)/scale).toFixed(2)}</button>`).join('')}</div>`:''}
     <div class="time-rule">Within ${tolerance/scale} second earns 1 point</div>
   </div>`
 }
@@ -368,6 +402,7 @@ if(photo==='robot'){
 panel(`${heading}${photo==='poetry'?`<blockquote class="verse">${verse}</blockquote>
 <div class="poetry-scene"><div id="clip"></div><img class="boat" alt="The Owl and the Pussycat in a pea-green boat" src="data:image/png;base64,BOATIMAGE"></div>`:photo==="joe"?'<div class="pudding-scene"><div id="clip"></div><img class="puddings" alt="" src="data:image/png;base64,PUDDINGIMAGE"></div>':photo?`<img class="clue" src="/photos/${photo}.jpg" alt="${alt}">`:""}
 ${controls}`,true)
+if(state.range?.scale && state.name && !reveal)bindMileSlider()
 if(photo==='joe'||photo==='poetry'){
   const video=existingVideo||document.createElement('video')
   if(!existingVideo){
