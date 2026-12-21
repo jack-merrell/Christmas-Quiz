@@ -50,9 +50,9 @@ const room=await sql('SELECT * FROM rooms WHERE code=? AND created>?',code,cutof
 if(!room)return fail('Room not found. Check the code or ask your host.')
 const host=room.host===id
 // Keep the question indices stable for rooms that have already started.
-const start=room.step<0?1100:Math.floor(room.step/100)*100
+const start=room.step<0?1200:Math.floor(room.step/100)*100
 const legacy=start===0
-const set=start>=1100?currentQuestions:currentQuestions.map(row=>{
+const set=start>=1200?currentQuestions:start>=1100?beforeCopyEdit:beforeCopyEdit.map(row=>{
   if(row[7]==='kane')return previousET
   if(start<1000 && row[0]==='Fake News')return previousComedy
   if(start<900 && row[11])return previousTravel
@@ -164,7 +164,7 @@ if(poll){
 const [category,title,correct,A,B,C,D,photo,alt]=questions[n]
 if(reveal && questions[n][10]){
   state.fact=questions[n][10]
-  state.earned=Boolean(points(n,state.choice))
+  if(range?.scale)state.earned=Boolean(points(n,state.choice))
 }
 // A precision slider needs only its bounds, not thousands of option labels.
 const options=range?.scale ? [] : range ? Array.from({length:optionCount},(_,i)=> (range.min+i)+' '+range.unit) : [A,B,C,D]
@@ -175,7 +175,8 @@ if(ranking){
   if(reveal)state.points=points(n,state.choice)
 }
 if(range)state.range=range
-if(start>=600 && title.startsWith('Zendaya’s earrings at a London photocall'))state.tapMap=true
+// The earrings photo ID stays fixed when the prompt changes.
+if(start>=600 && photo===12)state.tapMap=true
 if(photo)Object.assign(state,{photo,alt})
 if(legacy&&n===1)Object.assign(state,{photo:'legacy',alt:'Joni Mitchell beside an American flag'})
 Object.assign(state,{number:n+1,reveal,category,title,options,correct:reveal?correct:undefined})

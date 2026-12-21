@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import questions,{previousET,previousTV,previousTravel,previousComedy,previousFilm} from './questions.js'
+import beforeCopyEdit from './questions-1100.js'
 import legacy from './legacy-questions.js'
 
 const read=f=>fs.readFileSync(f,'utf8')
@@ -17,6 +18,6 @@ const page=read('index.html')
   .replace('/*APP*/',()=>read('music.js')+'\n'+read('finale.js')+'\n'+read('app.js').replace('<!--EARRINGS_MAP-->',()=>read('earrings-map.svg')).replace('PUDDINGIMAGE',base64('puddings.png')).replace('BOATIMAGE',base64('boat.png')))
 
 fs.mkdirSync('dist/server',{recursive:true})
-const constants={KANE:base64('harry-muted.mp4'),KANE_SOUND:base64('harry.mp4'),CREDITS:read('athlete-credits.html'),previousET,previousTV,previousTravel,previousComedy,previousFilm,OWL:base64('owl.mp4'),HINT:base64('race-Hint.mp4'),FINISH:base64('race-Answer.mp4'),FAVICON:base64('favicon.ico'),VIDEO:base64('joe.mp4'),TRACK:base64('music.mp3'),PAGE:page,PHOTOS:photos,currentQuestions:questions,legacyQuestions:legacy}
+const constants={KANE:base64('harry-muted.mp4'),KANE_SOUND:base64('harry.mp4'),CREDITS:read('athlete-credits.html'),previousET,previousTV,previousTravel,previousComedy,previousFilm,OWL:base64('owl.mp4'),HINT:base64('race-Hint.mp4'),FINISH:base64('race-Answer.mp4'),FAVICON:base64('favicon.ico'),VIDEO:base64('joe.mp4'),TRACK:base64('music.mp3'),PAGE:page,PHOTOS:photos,currentQuestions:questions,beforeCopyEdit,legacyQuestions:legacy}
 const prefix=Object.entries(constants).map(([name,value])=>'const '+name+'='+JSON.stringify(value)+';').join('\n')
 fs.writeFileSync('dist/server/index.js',prefix+'\n'+read('worker.js'))

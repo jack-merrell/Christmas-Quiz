@@ -31,14 +31,14 @@ assert.equal((await range.arrayBuffer()).byteLength,2)
 }
 assert.equal(qs[13][0],'Freeze Frame')
 assert.equal(qs[13][2],2)
-assert.equal(qs[13][5],'Crash into a wall')
+assert.equal(qs[13][5],'It crashed into a wall')
 const hint=await handle(new Request('http://local/race.mp4'))
 assert.ok(Buffer.from(await hint.arrayBuffer()).equals(fs.readFileSync('race-Hint.mp4')))
 async function finishClip(id){
   return handle(new Request('http://local/api',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({code,id,action:'finishClip'})}))
 }
-const earrings=qs.findIndex(([,title])=>title.includes('Zendaya’s earrings'))
+const earrings=qs.findIndex(([,title])=>title.includes('Zendaya') && title.includes('earrings'))
 assert.ok(earrings>=0)
 assert.deepEqual(qs[earrings].slice(2,7),[1,'Greece','Iran','Egypt','Turkey'])
 const realNow=Date.now
@@ -84,6 +84,7 @@ assert.equal(Buffer.from(await photo.arrayBuffer()).readUInt16BE(0),0xffd8)
 }
 assert.equal(state.correct,undefined)
 assert.equal(state.reveal,false)
+assert.equal(state.fact,undefined)
 if(i===13||i===15)assert.equal((await finishClip(p)).status,400)
 if(i===5){
 assert.match(title,/Devil Woman/)
@@ -156,6 +157,8 @@ if(i===12){
   assert.match(state.fact,/34 laps/)
 }else assert.equal(state.photo,qs[i][7])
 assert.equal(state.correct,c)
+assert.equal(state.fact,qs[i][10]??undefined)
+assert.equal((await call(p,'read')).fact,state.fact)
 if(i===13||i===15){
   for(const who of [h,p]){
     const finish=await finishClip(who)
@@ -359,7 +362,7 @@ code=(await call(h,'create')).code
 await call(p,'join')
 db.prepare('UPDATE rooms SET step=500 WHERE code=?').run(code)
 state=await call(h,'read')
-while(state.title!==qs[earrings][1]){
+while(state.photo!==qs[earrings][7]){
   assert.equal(state.tapMap,undefined)
   assert.ok(!state.scores)
   if(state.opensAt)Date.now=()=>state.opensAt
@@ -469,3 +472,16 @@ const rankScores=runInNewContext(fs.readFileSync('finale.js','utf8')+';standings
 const ranked=rankScores({scores:[{name:'C',score:5},{name:'A',score:5},{name:'B',score:1}],players:['A','B','C'],avatars:[15,0,6]})
 assert.deepEqual(Array.from(ranked,p=>[p.place,p.icon]),[[1,6],[1,15],[3,0]])
 console.log('Passed podium timing, tied places and avatar order')
+
+// Two swapped athletes leave three exact matches, worth three points.
+code=(await call(h,'create')).code
+await call(p,'join')
+db.prepare('UPDATE rooms SET step=1226 WHERE code=?').run(code)
+assert.equal((await call(p,'pick',1226,43125)).choice,43125)
+db.prepare('UPDATE rooms SET step=1255 WHERE code=?').run(code)
+assert.equal((await call(p,'read')).points,3)
+db.prepare('UPDATE rooms SET step=1143 WHERE code=?').run(code)
+const oldReveal=await call(p,'read')
+assert.match(oldReveal.title,/School of American Ballet/)
+assert.equal(oldReveal.fact,undefined)
+console.log('Passed partial ranking credit and original wording for ongoing games')

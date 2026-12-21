@@ -245,20 +245,20 @@ function mileControl(){
   </div>`
 }
 function newsCards(){
-  const {options,correct,choice,name,reveal,fact}=state
+  const {options,correct,choice,name,reveal}=state
   return `<div class="papers">${options.map((story,i)=>{
     const picked=choice===i
     const verdict=correct===i?'right':picked?(reveal?'wrong':'selected'):''
     return `<button class="option paper ${verdict}" aria-pressed="${picked}" onclick="act('pick',{a:${i}})" ${!name||reveal?'disabled':''}>
       <span class="press-photo"><b>${'ABCD'[i]}</b><span>${correct===i?'✓':picked?(reveal?'✕':'●'):''}</span></span><span>${story}</span>${correct===i?'<strong class="stamp">Fake news</strong>':''}
     </button>`
-  }).join('')}</div>${reveal?`<p class="news-fact">${fact}</p>`:''}`
+  }).join('')}</div>`
 }
 function rankCards(){
   const {ranking,choice,initial,correct,reveal,name,points}=state
   const play=name&&!reveal
   const order=String(reveal?correct:choice??initial)
-  const caption=reveal?(name?'You scored '+points+' / 5':'Correct order'):(play?'Drag to rank · ':'')+'1 point per match'
+  const caption=reveal?(name?'You scored '+points+' / 5':'Correct order'):(play?'Drag to rank · ':'')+'1 point per correct position'
   return `<div class="rank-caption">${caption}</div><div class="ranks">
     ${ranking.map((_,i)=>`<span class="place" style="grid-row:${i+1}">${i+1}</span>`).join('')}
     ${[...order].map((id,i)=>{
@@ -554,6 +554,7 @@ const nextLabel=reveal
   ? (number===total?'Show final scores':'Reveal answer '+(number+1))
   : (number===total?'Reveal answer 1':'Next question')
 const controls=`${category==='Fake News'?newsCards():state.ranking?rankCards():state.tapMap?countryMap():state.range?.scale?mileControl():state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${!state.name||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
+${reveal && state.fact && !state.range?.scale ? `<aside class="reveal-fact">${escapeName(state.fact)}</aside>` : ''}
 ${host?`<p id="answered">${answered} of ${players.length} answered</p><button class="primary" onclick="advance()">${nextLabel}</button>`:''}
 ${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</div>':''}`
 // Polls and answer changes can redraw the same card. Animate only on arrival.
