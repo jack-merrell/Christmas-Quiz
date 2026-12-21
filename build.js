@@ -14,7 +14,7 @@ const page=read('index.html')
   .replace('ANTONFONT',font('/anton/files/anton-latin-400-normal.woff2'))
   .replace('DMFONT',font('-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2'))
   .replace('/*QR*/',()=>read('node_modules/qrcode-generator/dist/qrcode.js'))
-  .replace('/*APP*/',()=>read('music.js')+'\n'+read('app.js').replace('<!--EARRINGS_MAP-->',()=>read('earrings-map.svg')).replace('PUDDINGIMAGE',base64('puddings.png')).replace('BOATIMAGE',base64('boat.png')))
+  .replace('/*APP*/',()=>read('music.js')+'\n'+read('finale.js')+'\n'+read('app.js').replace('<!--EARRINGS_MAP-->',()=>read('earrings-map.svg')).replace('PUDDINGIMAGE',base64('puddings.png')).replace('BOATIMAGE',base64('boat.png')))
 
 fs.mkdirSync('dist/server',{recursive:true})
 const constants={KANE:base64('harry-muted.mp4'),KANE_SOUND:base64('harry.mp4'),CREDITS:read('athlete-credits.html'),previousET,previousTV,previousTravel,previousComedy,previousFilm,OWL:base64('owl.mp4'),HINT:base64('race-Hint.mp4'),FINISH:base64('race-Answer.mp4'),FAVICON:base64('favicon.ico'),VIDEO:base64('joe.mp4'),TRACK:base64('music.mp3'),PAGE:page,PHOTOS:photos,currentQuestions:questions,legacyQuestions:legacy}

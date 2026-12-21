@@ -454,3 +454,18 @@ assert.equal((await call(p,'pick',opening.step,2)).choice,2)
 assert.equal((await call(h,'next',opening.step)).opensAt,0)
 Date.now=realNow
 console.log('Passed lobby avatar changes and countdown locks')
+
+code=(await call(h,'create')).code
+await call(p,'join')
+await call(q,'join')
+db.prepare('UPDATE rooms SET step=1162 WHERE code=?').run(code)
+const final=await call(h,'next',1162)
+assert.ok(final.podiumAt>final.serverTime)
+assert.equal(final.musicStart,null)
+assert.equal(final.opensAt,0)
+assert.equal((await call(p,'read')).podiumAt,final.podiumAt)
+assert.equal((await call(q,'read')).podiumAt,final.podiumAt)
+const rankScores=runInNewContext(fs.readFileSync('finale.js','utf8')+';standings')
+const ranked=rankScores({scores:[{name:'C',score:5},{name:'A',score:5},{name:'B',score:1}],players:['A','B','C'],avatars:[15,0,6]})
+assert.deepEqual(Array.from(ranked,p=>[p.place,p.icon]),[[1,6],[1,15],[3,0]])
+console.log('Passed podium timing, tied places and avatar order')

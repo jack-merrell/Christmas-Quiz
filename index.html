@@ -315,6 +315,53 @@ main:has(.host-lobby){padding-block:22px 30px;grid-template-columns:minmax(0,1fr
 .playing main:has(.papers){padding-inline:10px}
 .playing .wide:has(.papers){padding:11px}
 }
+.finale{text-align:center;width:min(100%,530px);min-width:0;padding:16px 0}
+.finale h2{font-size:clamp(36px,10.8vw,66px);color:#8856ff;-webkit-text-stroke:.032em var(--ink);text-shadow:.035em .055em var(--ink);transform:rotate(-3deg);margin:14px auto 16px}
+.podium{display:flex;align-items:end;justify-content:center;isolation:isolate;gap:5px;margin:0 auto 26px;min-height:clamp(270px,40svh,365px);padding:40px 3px 0}
+.slot{flex:1;min-width:0;max-width:76%;--paint:#c1b0ff;--height:76px}
+.place-1{--paint:var(--yellow);--height:114px;z-index:1}
+.place-3{--paint:#ff987e;--height:48px}
+.plinth{height:var(--height);display:grid;place-items:center;background:var(--paint);border:3px solid;border-radius:14px 14px 6px 6px;box-shadow:2px 5px var(--ink),inset 0 6px #fff5;font:400 clamp(28px,9vw,42px)/1 Anton}
+.slot:not(.shown) .plinth{background:#eae4f9}
+.mystery{display:grid;place-items:center;margin:auto;border:3px dashed #c4b5f9;color:var(--purple);background:white;width:54px;height:54px;border-radius:50%;font:32px Anton}
+.medallists{margin-bottom:9px;font-weight:900;line-height:1.1;font-size:clamp(15px,4.1vw,22px)}
+.team{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.team>div{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.team .face{width:min(100%,clamp(54px,17vw,82px));display:block;margin:0 auto 5px;filter:drop-shadow(0 2px var(--ink))}
+.place-1 .face{width:min(100%,clamp(66px,21vw,102px))}
+.team .crown{top:-25px;width:46px}.joint .team .crown{top:-36px}
+.joint .face{width:52px}
+.medallists b{display:inline-block;background:white;padding:3px 9px;border:2px solid;border-radius:18px;font-size:clamp(13px,3.5vw,16px);margin-top:7px}
+.finale .pieces{position:fixed;inset:0;z-index:3}
+.finale .pieces i{animation-name:shower;animation-duration:2.6s}
+.share-card{width:100%;margin-bottom:26px}
+.final-list h3{font-size:21px;margin:15px 0}
+.final-list ol{list-style:none;padding:0;margin:0 0 12px}
+.final-list li{display:flex;align-items:center;text-align:left;gap:7px;padding:7px 12px;border-top:1px solid #ece8f9;font-size:clamp(15px,4vw,18px)}
+.final-list li b{width:24px;color:#6442cc;text-align:center}
+.final-list li span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:800}
+.final-list li strong{white-space:nowrap}
+.final-list li.mine{background:#fff3c5}
+.final-list a,.card-preview a{display:inline-block;color:inherit;font-weight:800;padding:15px;font-size:15px}
+.final-list a{margin-top:12px}
+.card-preview{background:var(--cream);border:3px solid var(--ink);border-radius:23px;text-align:center;color:var(--ink);max-width:95vw;max-height:96svh;padding:14px}
+.card-preview::backdrop{background:#191627cd}
+.card-preview img{display:block;width:min(78vw,36svh,410px);margin:auto;border:2px solid;border-radius:10px}
+.card-preview header,.card-preview nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.card-preview nav{margin:12px 0 0}
+.card-preview button{font-size:15px;padding:10px 15px}
+.card-preview .primary{margin:14px auto 5px;width:100%}
+.card-preview button[hidden]{display:none}
+@keyframes shower{from{transform:translateY(-25px)}to{transform:translateY(105vh) rotate(680deg)}}
+@keyframes takePlace{from{transform:translateY(24px) scale(.6);opacity:0}70%{transform:translateY(-7px) scale(1.05)}}
+@keyframes answerIn{from{opacity:0;transform:translateY(20px) rotate(-1.2deg) scale(.98)}}
+@keyframes answerGlow{50%{box-shadow:0 0 0 5px #83ebb36b}}
+@media(prefers-reduced-motion:no-preference){
+  .shown .medallists{animation:takePlace .55s ease-out}
+  .shown .plinth{transition:background .4s}
+  .final-list,.wide:has(.review-tag){animation:answerIn .36s ease-out}
+  .wide:has(.review-tag) .option.right{animation:answerGlow .55s .23s ease-out}
+}
 </style></head><body>
 <main></main>
 <dialog id="advanceDialog" aria-labelledby="advanceTitle" aria-describedby="advanceStatus">

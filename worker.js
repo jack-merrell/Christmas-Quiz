@@ -112,14 +112,18 @@ return new Response(decodeMedia(TRACK),{headers:{'Content-Type':'audio/mpeg','Ca
 }
 const playerCount=async()=>(await sql('SELECT count(*) AS size FROM players WHERE room=?',code).first()).size
 // The room's cue timestamp gates either the opening countdown or the music intro.
-const opensAt=()=>room.music_start ? room.music_start+(room.step===start?0:8000) : 0
+const opensAt=()=>room.step!==end && room.music_start ? room.music_start+(room.step===start?0:8000) : 0
 if(Date.now()>=opensAt()&&action=='next'&&host&&step===room.step&&step!==end){
 let next=nextStep(step)
 // Skip both prediction steps for a solo player. Keep later question indices stable.
 if(next===voteStep && await playerCount()===1)next+=2
-const musicStart=next===start && req.headers.has("x-countdown") ? Date.now()+5400 : next<end && next!==voteStep && next!==voteStep+1 && questions[questionIndex(next)]?.[1].includes('Devil Woman') ? Date.now()+2500 : null
-const result=await sql('UPDATE rooms SET step=?,music_start=? WHERE code=? AND step=? AND EXISTS(SELECT 1 FROM players WHERE room=?)',next,musicStart,code,step,code).run()
-if(result.meta.changes)Object.assign(room,{step:next,music_start:musicStart})
+// One server clock cue per step. The finale uses it to keep the podium in sync.
+let cue=null
+if(next===end)cue=Date.now()+1900
+else if(next===start && req.headers.has("x-countdown"))cue=Date.now()+5400
+else if(next<end && next!==voteStep && next!==voteStep+1 && questions[questionIndex(next)]?.[1].includes('Devil Woman'))cue=Date.now()+2500
+const result=await sql('UPDATE rooms SET step=?,music_start=? WHERE code=? AND step=? AND EXISTS(SELECT 1 FROM players WHERE room=?)',next,cue,code,step,code).run()
+if(result.meta.changes)Object.assign(room,{step:next,music_start:cue})
 }
 step=room.step
 const poll=step===voteStep||step===voteStep+1
@@ -149,7 +153,7 @@ if(submitted===String(step))await sql('INSERT OR REPLACE INTO picks SELECT ?,?,?
 const {results}=await sql('SELECT players.name,players.id,picks.a,icons.a AS avatar FROM players LEFT JOIN picks icons ON icons.room=players.room AND icons.id=players.id AND icons.n=-2 LEFT JOIN picks ON players.id=picks.id AND players.room=picks.room AND picks.n=? WHERE players.room=? ORDER BY players.rowid',n,code).all()
 // Older pages only know the original eight characters.
 const avatarCount=req.headers.get("x-avatars")==="16"?16:8
-const state={serverTime:Date.now(),code,host,step,musicStart:step===start?null:room.music_start,opensAt:opensAt(),countdown:step===start && !!room.music_start,total:questions.length,name:me?.name,avatars:results.map((p,i)=>(p.avatar??i%8)%avatarCount),players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
+const state={serverTime:Date.now(),code,host,step,musicStart:step===start||step===end?null:room.music_start,opensAt:opensAt(),countdown:step===start && !!room.music_start,total:questions.length,name:me?.name,avatars:results.map((p,i)=>(p.avatar??i%8)%avatarCount),players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
 if(poll){
   Object.assign(state,{poll:true,reveal,resume:halfway+1})
   if(reveal){
@@ -180,7 +184,7 @@ if(step===end || (poll&&reveal)){
 const {results:picks}=await sql('SELECT * FROM picks WHERE room=? AND n>=0 AND n<?',code,poll?halfway:questions.length).all()
 const scores=results.map(p=>({name:p.name,score:picks.reduce((sum,x)=>sum+(x.id===p.id?points(x.n,x.a):0),0)})).sort((a,b)=>b.score-a.score)
 if(poll)state.leaders=scores.filter(p=>p.score===scores[0].score).map(p=>p.name)
-else {state.scores=scores;state.maxScore=questions.length+(start>=900?4:0)}
+else {state.podiumAt=room.music_start;state.scores=scores;state.maxScore=questions.length+(start>=900?4:0)}
 }
 return send(state)
 }}

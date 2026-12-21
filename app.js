@@ -545,10 +545,7 @@ if(remaining>0){
   return
 }
 if(state.poll)return renderPoll()
-if(scores){
-panel(`<div class="tag">Final scores · out of ${state.maxScore??state.total}</div><h2>Leaderboard</h2><p>${scores.filter(p=>p.score===scores[0].score).map(p=>escapeName(p.name)).join(' & ')} ${scores[1]?.score===scores[0].score?'tie for first!':'wins!'}</p>${scores.map(p=>`<div class="row"><span>${playerFace(players.indexOf(p.name))}${scores.findIndex(x=>x.score===p.score)+1}. ${escapeName(p.name)}${name===p.name?' (you)':''}</span><b>${p.score} / ${state.maxScore??state.total}</b></div>`).join('')}<button class="gold" onclick="location.href='/'">Back to home</button>`)
-return
-}
+if(scores)return showFinale()
 const {reveal,number,total,photo,alt}=state
 const [prompt,...lines]=title.split('\n')
 const verse=lines.join('<br>').replace('_____',reveal?('<strong>'+options[correct]+'</strong>'):'<span class="blank" aria-label="blank">_____</span>')
@@ -559,7 +556,7 @@ const nextLabel=reveal
 const controls=`${category==='Fake News'?newsCards():state.ranking?rankCards():state.tapMap?countryMap():state.range?.scale?mileControl():state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${!state.name||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
 ${host?`<p id="answered">${answered} of ${players.length} answered</p><button class="primary" onclick="advance()">${nextLabel}</button>`:''}
 ${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</div>':''}`
-const heading=`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${prompt}</h3>`
+const heading=`<div class="tag${reveal?' review-tag':''}">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${prompt}</h3>`
 if(state.ranking){
   panel(heading+controls,true)
   if(name&&!reveal)bindRanks()
