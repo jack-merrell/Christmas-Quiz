@@ -252,25 +252,26 @@ function rankCards(){
   const play=name&&!reveal
   const order=String(reveal?correct:choice??initial)
   const caption=reveal?(name?'You scored '+points+' / 5':'Correct order'):(play?'Drag to rank · ':'')+'1 point per match'
-  return `<div class="rank-caption">${caption}</div><div class="ranks">${[...order].map((id,i)=>{
+  return `<div class="rank-caption">${caption}</div><div class="ranks">
+    ${ranking.map((_,i)=>`<span class="place" style="grid-row:${i+1}">${i+1}</span>`).join('')}
+    ${[...order].map((id,i)=>{
     const athlete=ranking[id-1]
     const mine=choice==null?0:String(choice).indexOf(id)+1
     return `<div class="athlete ${play?'movable':''} ${reveal&&mine===i+1?'match':''}" data-id="${id}">
-      <span class="place">${i+1}</span><span class="headshot"><img draggable="false" alt="" src="/photos/athlete${id}.jpg"></span>
+      <span class="headshot"><img draggable="false" alt="" src="/photos/athlete${id}.jpg"></span>
       <b>${athlete}</b>
-      ${play?`<button aria-label="Move ${athlete} up" data-by="-1">↑</button><button aria-label="Move ${athlete} down" data-by="1">↓</button>`:reveal&&name?`<small>${mine===i+1?'✓ +1':mine?'You #'+mine:'—'}</small>`:''}
+      ${play?`<span class="grip" tabindex="0" role="slider" aria-label="${athlete} rank" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="5" aria-valuenow="${i+1}"><svg width="18" height="26" viewBox="0 0 18 26" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="2.5"/><circle cx="13" cy="5" r="2.5"/><circle cx="5" cy="13" r="2.5"/><circle cx="13" cy="13" r="2.5"/><circle cx="5" cy="21" r="2.5"/><circle cx="13" cy="21" r="2.5"/></svg></span>`:reveal&&name?`<small>${mine===i+1?'✓ +1':mine?'You #'+mine:'—'}</small>`:''}
     </div>`
   }).join('')}</div><!--CREDITS-->`
 }
 function bindRanks(){
   const list=main.querySelector('.ranks')
-  let rows=[...list.children],drag
+  const rows=[...list.querySelectorAll('.athlete')]
+  let drag
   function paint(){
     rows.forEach((row,i)=>{
-      row.style.order=i
-      row.querySelector('.place').textContent=i+1
-      row.children[3].disabled=i===0
-      row.children[4].disabled=i===4
+      row.style.gridRow=i+1
+      row.querySelector('.grip').setAttribute('aria-valuenow',i+1)
     })
   }
   function save(){
@@ -279,16 +280,20 @@ function bindRanks(){
   }
   paint()
   for(const row of rows){
-    for(const btn of row.querySelectorAll('button'))btn.onclick=()=>{
+    const grip=row.querySelector('.grip')
+    grip.onkeydown=e=>{
       if(drag)return
       const i=rows.indexOf(row)
-      rows.splice(i+Number(btn.dataset.by),0,...rows.splice(i,1))
+      const target={ArrowUp:i-1,ArrowDown:i+1,Home:0,End:4,Enter:i,' ':i}[e.key]
+      if(target==null)return
+      e.preventDefault()
+      rows.splice(Math.max(0,target),0,...rows.splice(i,1))
       paint()
       save()
-      if(!btn.disabled)btn.focus({preventScroll:true})
+      grip.focus({preventScroll:true})
     }
     row.onpointerdown=e=>{
-      if(!e.isPrimary||e.button!==0||e.target.closest('button'))return
+      if(!e.isPrimary||e.button!==0)return
       row.setPointerCapture(e.pointerId)
       drag={row,y:e.clientY,from:rows.indexOf(row),step:rows[1].offsetTop-rows[0].offsetTop}
       row.classList.add('moving')
@@ -302,7 +307,7 @@ function bindRanks(){
         rows.splice(target,0,...rows.splice(i,1))
         paint()
       }
-      row.style.transform='translateY('+(dy-(target-drag.from)*drag.step)+'px)'
+      row.style.transform='translateY('+(dy-(target-drag.from)*drag.step)+'px) scale(1.035)'
     }
     row.onlostpointercapture=()=>{
       if(drag?.row!==row)return
