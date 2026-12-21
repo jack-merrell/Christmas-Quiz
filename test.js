@@ -275,7 +275,7 @@ for(const host of [true,false]){
     title:qs[5][1],category:'Music',options:qs[5].slice(3,7)}
   let clock=host?5000:2000,finish
   runInNewContext(app.slice(app.indexOf('function panel'),app.indexOf('function joinForm'))+
-    app.slice(app.indexOf('let finishURL'),app.indexOf('const room=new URLSearch'))+';render()',{
+    'let halfwayTimer;'+app.slice(app.indexOf('let finishURL'),app.indexOf('const room=new URLSearch'))+';render()',{
     main,state:cue,document:{body:{classList:{toggle(){}}}},performance:{now:()=>clock},
     offset:6000-clock,clearTimeout(){},setTimeout(fn,delay){assert.equal(delay,10500);finish=fn}
   })
@@ -343,7 +343,7 @@ for(const playing of [false,true]){
     app.slice(app.indexOf('function heightControl'),app.indexOf('const room=new URLSearch'))+';render()',sandbox)
   assert.equal(nodes['#hostName'].hidden,!playing)
   assert.equal(nodes['#hostHint'].hidden,!playing)
-  nodes['#startGame'].onsubmit({preventDefault(){}})
+  nodes['#startGame'].onsubmit({target:{elements:{avatar:{value:'2'}}},preventDefault(){}})
   for(const mode of ['choice','slider','poll']){
     sandbox.state={step:400,host:true,name:playing?'Jack':undefined,players:['A'],title:'Test',options:['A'],
       poll:mode==='poll',range:mode==='slider'?{min:2,max:6,unit:'inches'}:null}
@@ -415,3 +415,21 @@ assert.equal((await call(h,'read')).category,'Comedy')
 db.prepare('UPDATE rooms SET step=1032 WHERE code=?').run(code)
 assert.match((await call(h,'read')).title,/Spielberg/)
 assert.ok(Buffer.from(await (await handle(new Request('http://local/kane.mp4'))).arrayBuffer()).equals(fs.readFileSync('harry-muted.mp4')))
+
+code=(await call(h,'create')).code
+async function withAvatar(id,action,avatar){
+  const r=await handle(new Request('http://local/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,code,action,avatar,name:'Mum',hostName:'Jack',step:-1})}))
+  return r.json()
+}
+await withAvatar(p,'join','5')
+assert.deepEqual((await withAvatar(h,'next','7')).avatars,[5,7])
+db.prepare('UPDATE rooms SET step=1120 WHERE code=?').run(code)
+assert.deepEqual((await call(p,'pick',1120,1)).avatars,[5,7])
+state=await call(h,'next',1120)
+assert.deepEqual(state.votes,[0,1])
+assert.deepEqual(state.leaders,['Mum','Jack'])
+assert.equal(state.scores,undefined)
+db.prepare('UPDATE rooms SET step=1142 WHERE code=?').run(code)
+state=await call(h,'read')
+assert.deepEqual(state.avatars,[5,7])
+assert.deepEqual(state.scores.map(p=>p.score),[0,0])

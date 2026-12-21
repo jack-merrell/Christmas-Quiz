@@ -37,7 +37,7 @@ if(url.pathname!='/api')return new Response(PAGE,{headers:{'Content-Type':'text/
 const send=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}})
 const fail=error=>send({error},400)
 if(req.method!='POST'||!req.headers.get('Content-Type')?.startsWith('application/json'))return fail('Invalid request')
-let {id,code,action,name,hostName,step,a}=await req.json()
+let {id,code,action,name,hostName,avatar,step,a}=await req.json()
 if(typeof id!='string'||!/^[-a-f0-9]{36}$/.test(id))return fail('Invalid session')
 const sql=(s,...p)=>DB.prepare(s).bind(...p)
 const cutoff=Date.now()-86400000
@@ -98,6 +98,10 @@ if(playingHost){
 const me=await sql('SELECT name FROM players WHERE room=? AND id=?',code,id).first()
 if(playingHost && !me)return fail('That name is taken. Try another.')
 if(!host&&!me)return fail(action=='join'?'That name is taken. Try another.':'Join the room to play.')
+// Player metadata at -2 stays outside the vote (-1) and scored answers.
+if((playingHost || (action==='join'&&!host)) && /^[0-7]$/.test(String(avatar))){
+  await sql('INSERT OR IGNORE INTO picks VALUES(?,?,?,?)',code,id,-2,Number(avatar)).run()
+}
 if(action==='audio'){
 return new Response(decodeMedia(TRACK),{headers:{'Content-Type':'audio/mpeg','Cache-Control':'private, no-store'}})
 }
@@ -136,8 +140,8 @@ if(Date.now()>=opensAt()&&action=='pick'&&me&&step>=0&&step<end&&!reveal&&Number
 const submitted=req.headers.get('x-step')
 if(submitted===String(step))await sql('INSERT OR REPLACE INTO picks SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM rooms WHERE code=? AND step=?)',code,id,n,a,code,step).run()
 }
-const {results}=await sql('SELECT players.name,players.id,picks.a FROM players LEFT JOIN picks ON players.id=picks.id AND players.room=picks.room AND picks.n=? WHERE players.room=? ORDER BY players.rowid',n,code).all()
-const state={serverTime:Date.now(),code,host,step,musicStart:room.music_start,opensAt:opensAt(),total:questions.length,name:me?.name,players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
+const {results}=await sql('SELECT players.name,players.id,picks.a,icons.a AS avatar FROM players LEFT JOIN picks icons ON icons.room=players.room AND icons.id=players.id AND icons.n=-2 LEFT JOIN picks ON players.id=picks.id AND players.room=picks.room AND picks.n=? WHERE players.room=? ORDER BY players.rowid',n,code).all()
+const state={serverTime:Date.now(),code,host,step,musicStart:room.music_start,opensAt:opensAt(),total:questions.length,name:me?.name,avatars:results.map((p,i)=>p.avatar??i%8),players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
 if(poll){
   Object.assign(state,{poll:true,reveal,resume:halfway+1})
   if(reveal){

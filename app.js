@@ -6,7 +6,7 @@ function escapeName(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').r
 function panel(html,wide=false){main.innerHTML='<section class="panel '+(wide?'wide':'')+'">'+html+'</section>'}
 function joinForm(code=''){
 document.body.classList.remove('playing')
-panel(`<h2>Join a game</h2><form id="entry"><label>Room code<input name="code" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code" value="${code}" required></label><label>Your nickname<input name="name" maxlength="22" required placeholder="Enter your name"></label><button class="primary">Join game</button></form><button class="small" onclick="location.href='/'">Back</button>`)
+panel(`<h2>Join a game</h2><form id="entry"><label>Room code<input name="code" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code" value="${code}" required></label><label>Your nickname<input name="name" maxlength="22" required placeholder="Enter your name"></label>${picker()}<button class="primary">Join game</button></form><button class="small" onclick="location.href='/'">Back</button>`)
 document.querySelector('#entry').onsubmit=e=>{e.preventDefault();unlockMusic();act('join',Object.fromEntries(new FormData(e.target)))}
 }
 async function act(action,data={}){
@@ -318,26 +318,61 @@ function bindRanks(){
     }
   }
 }
+const characters=[
+ ['Star','#ffcd37','M40 5 51 26 75 29 58 47 62 71 40 60 17 71 21 46 5 29 29 26Z'],
+ ['Ghost','#c0a4ff','M10 70V36a30 30 0 0 1 60 0v34L55 60 40 72 25 60Z'],
+ ['Cat','#ff987e','M9 38 10 9 29 22Q40 18 51 22L70 9 71 38Q78 72 40 72T9 38Z'],
+ ['Frog','#82e9ac','M9 38Q3 9 22 10Q33 10 35 20H45Q50 4 65 12Q77 18 71 38Q86 71 40 71T9 38Z'],
+ ['Flower','#ff89bd','M40 15C59 -5 72 12 63 28C86 29 80 55 64 54C73 75 48 81 40 65C30 82 7 74 16 54C-5 53 -4 29 17 28C6 10 28 -2 40 15Z'],
+ ['Bear','#e7ab72','M15 34C-7 23 13 -2 28 18Q40 14 52 18C68 -2 87 24 65 34Q82 72 40 72T15 34Z'],
+ ['Snowman','#fff','M9 44a31 29 0 1 0 62 0a31 29 0 1 0 -62 0','<path fill="#65caff" d="M15 27Q40 -15 65 27Z"/><rect x="10" y="21" width="60" height="8" rx="4" fill="#65caff"/>'],
+ ['Pudding','#bc7350','M8 42a32 30 0 1 0 64 0a32 30 0 1 0 -64 0','<path fill="white" d="M8 35Q16 11 40 11T72 35L58 28Q49 39 40 28Q28 38 20 28Z"/><circle cx="40" cy="10" r="7" fill="#ff5478"/>']
+]
+function face(i){
+ const [,colour,path,extra='']=characters[i]
+ return `<svg class="face" aria-hidden="true" viewBox="0 0 80 80" fill="${colour}" stroke="#191627" stroke-width="4" stroke-linejoin="round"><path d="${path}"/>${extra}<g fill="#191627" stroke="none"><ellipse cx="30" cy="40" rx="3" ry="5"/><ellipse cx="50" cy="40" rx="3" ry="5"/></g><path d="M33 49q7 9 14 0" fill="none" stroke-linecap="round"/></svg>`
+}
+function playerFace(i){
+ return face(state.avatars?.[i]??i%characters.length)
+}
+function picker(){
+ const initial=Math.floor(Math.random()*characters.length)
+ return `<fieldset class="picker"><legend>Pick your character</legend><div>${characters.map(([label],i)=>`<label><input type="radio" name="avatar" aria-label="${label}" value="${i}" ${i===initial?'checked':''}>${face(i)}</label>`).join('')}</div></fieldset>`
+}
+const crown='<svg class="crown" aria-hidden="true" viewBox="0 0 48 44" stroke="#191627" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffcf38" d="M8 33 3 9l13 10L24 3l8 16L45 9l-5 24Z"/><path d="M10 40h28"/></svg>'
+let halfwayTimer
 function renderPoll(){
-  const {players,host,answered,choice,reveal,leaders,votes,resume}=state
-  const title=!reveal?'Who do you think is in the lead?':
-    leaders.length===1?'In the lead':leaders.length===players.length?'Everyone’s tied!':'Tied for the lead'
-  const list=players.map((player,i)=>{
-    const label=escapeName(player)
-    if(!reveal)return `<button class="option prediction ${choice===i?'selected':''}" aria-pressed="${choice===i}" onclick="act('pick',{a:${i}})" ${!state.name?'disabled':''}><span>${label}</span>${choice===i?'✓':''}</button>`
-    return `<div class="row tally" style="--share:${100*votes[i]/Math.max(1,answered)}%"><span>${label}</span><b>${votes[i]} ${votes[i]===1?'vote':'votes'}</b></div>`
-  }).join('')
-  panel(`<div class="tag">Surprise round · Halfway</div>
-    <h3>${title}</h3>
-    ${reveal?`<div class="leaders">${leaders.map(escapeName).join(' &amp; ')}</div><div class="tag">The vote</div>`:''}
-    ${list}
-    ${host?`${reveal?'':`<p>${answered} of ${players.length} voted</p>`}<button class="primary" onclick="advance()">${reveal?'Continue to question '+resume:'Reveal results'}</button>`:''}`,true)
+ const {players,host,answered,choice,reveal,leaders,votes,resume}=state
+ const heading='<div class="tag">Surprise round · Halfway</div>'
+ if(!reveal){
+  const cards=players.map((p,i)=>`<button class="candidate" aria-pressed="${choice===i}" onclick="act('pick',{a:${i}})" ${state.name?'':'disabled'}>${crown}${playerFace(i)}<span>${escapeName(p)}</span></button>`).join('')
+  panel(`${heading}<h3>Who do you reckon is winning?</h3><div class="candidates">${cards}</div>${host?`<p>${answered} of ${players.length} voted</p><button class="primary" onclick="advance()">Reveal results</button>`:''}`,true)
+  return
+ }
+ const top=Math.max(...votes)
+ const favourites=players.filter((_,i)=>votes[i]===top)
+ const names=group=>group.map(escapeName).join(' &amp; ')
+ const bars=players.map((p,i)=>`<div class="vote-row" style="--share:${100*votes[i]/Math.max(1,answered)}%">${playerFace(i)}<span>${escapeName(p)}</span><b>${votes[i]} ${votes[i]===1?'vote':'votes'}</b></div>`).join('')
+ const winners=leaders.map(p=>`<div class="champ"><div>${crown}${playerFace(players.indexOf(p))}</div><h2>${escapeName(p)}</h2></div>`).join('')
+ const confetti=Array.from({length:32},(_,i)=>`<i style="left:${i*37%100}%;animation-delay:${i%9*.07}s"></i>`).join('')
+ const same=favourites.length===leaders.length&&leaders.every(p=>favourites.includes(p))
+ const title=leaders.length===players.length?'Everyone’s tied!':leaders.length>1?'Tied for the lead':!answered?'In the lead…':same?'You called it!':'But actually…'
+ panel(`${heading}<section id="expect"><h3>You thought it was…</h3><strong class="favourite">${names(favourites)}</strong></section>
+ <section id="actual" hidden aria-live="polite"><div class="pieces" aria-hidden="true">${confetti}</div><h3>${title}</h3><div class="champs">${winners}</div>
+ ${host?`<button class="primary" onclick="advance()">Continue to question ${resume}</button>`:''}</section>
+ ${answered?`<div class="vote-bars">${bars}</div>`:''}`,true)
+ function show(){
+   document.querySelector('#expect').hidden=true
+   document.querySelector('#actual').hidden=false
+ }
+ if(!answered)show()
+ else halfwayTimer=setTimeout(show,3000)
 }
 function roster(players){
-  return `<p>Players (${players.length})</p>${players.map(p=>'<span class="chip">'+escapeName(p)+'</span>').join('')||'Waiting for players…'}`
+  return `<p>Players (${players.length})</p>${players.map((p,i)=>'<span class="chip">'+playerFace(i)+escapeName(p)+'</span>').join('')||'Waiting for players…'}`
 }
 function hostRoster(players){
-  const names=players.map(p=>'<span>'+escapeName(p)+'</span>').join('')
+  const names=players.map((p,i)=>'<span>'+playerFace(i)+escapeName(p)+'</span>').join('')
   return `<div class="roster-title">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2q0-5 7-5t7 5v2M16 4q6 3 0 7M18 14q5 1 4 7"/></svg>
     Players <b>${players.length}</b></div>
@@ -371,7 +406,7 @@ function hostLobby(code,players){
       <label class="play-along">Play along as host<input type="checkbox" role="switch" id="playAlong"></label>
       <p id="hostHint" hidden>Playing together on one device? Just enter your name below.</p>
       <input id="hostName" aria-describedby="hostHint" aria-label="Your nickname" placeholder="Your nickname" maxlength="22" autocomplete="nickname" hidden disabled required>
-      <button class="primary" type="submit">Start quiz <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+      ${picker()}<button class="primary" type="submit">Start quiz <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
     </form>
   </section>`
   const box=document.querySelector('#playAlong')
@@ -379,7 +414,7 @@ function hostLobby(code,players){
   box.onchange=()=>{updateStart();if(box.checked)nickname.focus()}
   document.querySelector('#startGame').onsubmit=e=>{
     e.preventDefault()
-    act('next',box.checked?{hostName:nickname.value.trim()}:{})
+    act('next',box.checked?{hostName:nickname.value.trim(),avatar:e.target.elements.avatar.value}:{})
   }
   updateStart()
 }
@@ -435,6 +470,7 @@ async function playRoundClip(reveal,photo){
 }
 let introTimer
 function render(){
+clearTimeout(halfwayTimer)
 clearTimeout(introTimer)
 const clipKey=state.code+'-'+state.step
 const mounted=main.querySelector('#race')
@@ -460,7 +496,7 @@ if(remaining>0){
 }
 if(state.poll)return renderPoll()
 if(scores){
-panel(`<div class="tag">Final scores · out of ${state.maxScore??state.total}</div><h2>Leaderboard</h2><p>${scores.filter(p=>p.score===scores[0].score).map(p=>escapeName(p.name)).join(' & ')} ${scores[1]?.score===scores[0].score?'tie for first!':'wins!'}</p>${scores.map(p=>`<div class="row"><span>${scores.findIndex(x=>x.score===p.score)+1}. ${escapeName(p.name)}${name===p.name?' (you)':''}</span><b>${p.score} / ${state.maxScore??state.total}</b></div>`).join('')}<button class="gold" onclick="location.href='/'">Back to home</button>`)
+panel(`<div class="tag">Final scores · out of ${state.maxScore??state.total}</div><h2>Leaderboard</h2><p>${scores.filter(p=>p.score===scores[0].score).map(p=>escapeName(p.name)).join(' & ')} ${scores[1]?.score===scores[0].score?'tie for first!':'wins!'}</p>${scores.map(p=>`<div class="row"><span>${playerFace(players.indexOf(p.name))}${scores.findIndex(x=>x.score===p.score)+1}. ${escapeName(p.name)}${name===p.name?' (you)':''}</span><b>${p.score} / ${state.maxScore??state.total}</b></div>`).join('')}<button class="gold" onclick="location.href='/'">Back to home</button>`)
 return
 }
 const {reveal,number,total,photo,alt}=state
