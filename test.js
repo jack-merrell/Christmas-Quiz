@@ -279,7 +279,7 @@ console.log('Passed host play, nickname validation, voting, reveals, scores and 
 // Verify lobby opt-in and controls on the host screen.
 for(const playing of [false,true]){
   const main={querySelector:()=>null}
-  const nodes={'#playAlong':{checked:playing},'#hostName':{value:'Jack'},'#startGame':{},'#startGame button':{}}
+  const nodes={'#hostHint':{},'#playAlong':{checked:playing},'#hostName':{value:'Jack'},'#startGame':{},'#startGame button':{}}
   const sandbox={main,document:{body:{classList:{toggle(){}}},querySelector:key=>nodes[key]},
     state:{step:-1,host:true,players:['A']},performance:{now:()=>0},offset:0,clearTimeout(){},
     location:{href:'http://local'},qrcode:()=>({addData(){},make(){},createSvgTag(){return ''}}),
@@ -287,6 +287,7 @@ for(const playing of [false,true]){
   runInNewContext(app.slice(app.indexOf('function escapeName'),app.indexOf('function joinForm'))+
     app.slice(app.indexOf('function heightControl'),app.indexOf('const room=new URLSearch'))+';render()',sandbox)
   assert.equal(nodes['#hostName'].hidden,!playing)
+  assert.equal(nodes['#hostHint'].hidden,!playing)
   nodes['#startGame'].onsubmit({preventDefault(){}})
   for(const mode of ['choice','slider','poll']){
     sandbox.state={step:400,host:true,name:playing?'Jack':undefined,players:['A'],title:'Test',options:['A'],

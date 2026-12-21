@@ -217,7 +217,8 @@ function hostLobby(code,players){
     <div id="roster" aria-live="polite">${hostRoster(players)}</div>
     <form id="startGame">
       <label class="play-along">Play along as host<input type="checkbox" role="switch" id="playAlong"></label>
-      <input id="hostName" aria-label="Your nickname" placeholder="Your nickname" maxlength="22" autocomplete="nickname" hidden disabled required>
+      <p id="hostHint" hidden>Playing together on one device? Just enter your name below.</p>
+      <input id="hostName" aria-describedby="hostHint" aria-label="Your nickname" placeholder="Your nickname" maxlength="22" autocomplete="nickname" hidden disabled required>
       <button class="primary" type="submit">Start quiz <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
     </form>
   </section>`
@@ -233,6 +234,7 @@ function hostLobby(code,players){
 function updateStart(){
   const playing=document.querySelector('#playAlong').checked
   const nickname=document.querySelector('#hostName')
+  document.querySelector('#hostHint').hidden=!playing
   nickname.hidden=nickname.disabled=!playing
   document.querySelector('#startGame button').disabled=!playing && !state.players.length
 }
