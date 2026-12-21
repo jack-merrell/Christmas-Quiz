@@ -147,21 +147,43 @@ assert.deepEqual((await call(q,'read')).scores.map(p=>p.score),[qs.length,0])
 assert.equal(state.total,qs.length)
 console.log(`Passed ${qs.length} questions, ${qs.length} reveals and final scores`)
 
+// A solo host and a single guest with a non-playing host both skip the vote.
+for(const solo of [h,p]){
+  code=(await call(h,'create')).code
+  if(solo===p)await call(p,'join')
+  state=await call(h,'next',-1,0,solo===h?'Jack':undefined)
+  for(const reveal of [false,true]){
+    for(const [i,row] of qs.entries()){
+      assert.equal(state.number,i+1)
+      assert.equal(state.reveal,reveal)
+      assert.equal(state.title,row[1])
+      if(state.opensAt)Date.now=()=>state.opensAt
+      if(!reveal)await call(solo,'pick',state.step,row[2])
+      else assert.equal((await call(solo,'read')).choice,row[2])
+      state=await call(h,'next',state.step)
+      Date.now=realNow
+    }
+  }
+  assert.deepEqual(state.scores,[{name:solo===h?'Jack':'A',score:qs.length}])
+}
+console.log('Passed solo skip, review and scoring for playing host and single guest')
+
 // Ties and late joins preserve the original vote indices.
 code=(await call(h,'create')).code
 await call(q,'join')
-state=await call(h,'next')
+state=await call(h,'next',-1,0,'Jack')
 for(let i=0;i<10;i++){
   if(state.opensAt)Date.now=()=>state.opensAt
   state=await call(h,'next',state.step)
   Date.now=realNow
 }
+assert.equal(state.poll,true)
 await call(q,'pick',state.step,0)
 await call(p,'join')
 const tied=await call(h,'next',state.step)
-assert.deepEqual(tied.players,['B','A'])
-assert.deepEqual(tied.votes,[1,0])
-assert.deepEqual(tied.leaders,['B','A'])
+assert.deepEqual(tied.players,['B','Jack','A'])
+assert.deepEqual(tied.votes,[1,0,0])
+assert.deepEqual(tied.leaders,['B','Jack','A'])
 console.log('Passed halfway voting, tie, late join, reveal and resume')
 
 // Simulate two different clocks and a mobile browser requiring a gesture.

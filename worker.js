@@ -88,9 +88,12 @@ if(!host&&!me)return fail(action=='join'?'That name is taken. Try another.':'Joi
 if(action==='audio'){
 return new Response(decodeMedia(TRACK),{headers:{'Content-Type':'audio/mpeg','Cache-Control':'private, no-store'}})
 }
+const playerCount=async()=>(await sql('SELECT count(*) AS size FROM players WHERE room=?',code).first()).size
 const opensAt=()=>room.music_start ? room.music_start+8000 : 0
 if(Date.now()>=opensAt()&&action=='next'&&host&&step===room.step&&step!==end){
-const next=nextStep(step)
+let next=nextStep(step)
+// Skip both prediction steps for a solo player. Keep later question indices stable.
+if(next===voteStep && await playerCount()===1)next+=2
 const musicStart=next<end && next!==voteStep && next!==voteStep+1 && questions[questionIndex(next)]?.[1].includes('Devil Woman') ? Date.now()+2500 : null
 const result=await sql('UPDATE rooms SET step=?,music_start=? WHERE code=? AND step=? AND EXISTS(SELECT 1 FROM players WHERE room=?)',next,musicStart,code,step,code).run()
 if(result.meta.changes)Object.assign(room,{step:next,music_start:musicStart})
@@ -105,7 +108,7 @@ if(action==='finishClip'){
   return new Response(decodeMedia(FINISH),{headers:{'Content-Type':'video/mp4','Cache-Control':'private, no-store'}})
 }
 const range=questions[n]?.[9]
-const optionCount=poll?(await sql('SELECT count(*) AS size FROM players WHERE room=?',code).first()).size:range ? range.max-range.min+1 : 4
+const optionCount=poll?await playerCount():range ? range.max-range.min+1 : 4
 if(Date.now()>=opensAt()&&action=='pick'&&me&&step>=0&&step<end&&!reveal&&Number.isInteger(a)&&a>=0&&a<optionCount){
 const submitted=req.headers.get('x-step')
 if(submitted===String(step))await sql('INSERT OR REPLACE INTO picks SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM rooms WHERE code=? AND step=?)',code,id,n,a,code,step).run()
