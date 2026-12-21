@@ -228,7 +228,7 @@ function mileControl(){
       ${state.name?'':'disabled'} oninput="chooseHeight(this)" onclick="if(!this.classList.contains('chosen'))chooseHeight(this)">
     </div>
     <div class="ticks" aria-hidden="true">${[min,(min+max)/2,max].map(t=>`<span>${t/scale}s</span>`).join('')}</div>
-    <div class="time-rule">Within ${tolerance/scale} second earns 1 point</div>
+    <div class="time-rule">1 point if you’re within ${tolerance/scale} ${tolerance===scale?'second':'seconds'}</div>
   </div>`
 }
 function renderPoll(){

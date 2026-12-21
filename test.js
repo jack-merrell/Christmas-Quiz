@@ -60,6 +60,7 @@ for(const a of [-1,2.5,5])assert.equal((await call(p,'pick',step,a)).choice,4)
   assert.equal(state.fact,undefined)
   assert.equal(state.earned,undefined)
   assert.equal(state.range.min+c,22266)
+  assert.equal(state.range.tolerance,200)
   for(const a of [0,6000,2265])assert.equal((await call(p,'pick',step,a)).choice,a)
   for(const a of [-1,6001,2266.5])assert.equal((await call(p,'pick',step,a)).choice,2265)
 }else assert.deepEqual(state.options,qs[i].slice(3,7))
@@ -353,19 +354,19 @@ console.log('Passed map isolation and pre-update room compatibility')
 
 
 // The vote and final scores must agree at both inclusive hundredth boundaries.
-for(const [a,b] of [[2166,2165],[2366,2367]]){
+for(const [a,b] of [[2066,2065],[2466,2467]]){
   code=(await call(h,'create')).code
   await call(p,'join')
   await call(q,'join')
-  db.prepare('UPDATE rooms SET step=718 WHERE code=?').run(code)
-  await call(p,'pick',718,a)
-  await call(q,'pick',718,b)
-  assert.equal((await call(h,'next',718)).poll,true)
-  assert.deepEqual((await call(h,'next',720)).leaders,['A'])
-  db.prepare('UPDATE rooms SET step=752 WHERE code=?').run(code)
+  db.prepare('UPDATE rooms SET step=818 WHERE code=?').run(code)
+  await call(p,'pick',818,a)
+  await call(q,'pick',818,b)
+  assert.equal((await call(h,'next',818)).poll,true)
+  assert.deepEqual((await call(h,'next',820)).leaders,['A'])
+  db.prepare('UPDATE rooms SET step=852 WHERE code=?').run(code)
   assert.equal((await call(p,'read')).earned,true)
   assert.equal((await call(q,'read')).earned,false)
-  db.prepare('UPDATE rooms SET step=742 WHERE code=?').run(code)
+  db.prepare('UPDATE rooms SET step=842 WHERE code=?').run(code)
   assert.deepEqual((await call(h,'read')).scores,[{name:'A',score:1},{name:'B',score:0}])
 }
 db.prepare('UPDATE rooms SET step=618 WHERE code=?').run(code)

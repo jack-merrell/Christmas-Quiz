@@ -49,10 +49,15 @@ const room=await sql('SELECT * FROM rooms WHERE code=? AND created>?',code,cutof
 if(!room)return fail('Room not found. Check the code or ask your host.')
 const host=room.host===id
 // Keep the question indices stable for rooms that have already started.
-const start=room.step<0?700:Math.floor(room.step/100)*100
+const start=room.step<0?800:Math.floor(room.step/100)*100
 const legacy=start===0
-const set=start>=700?currentQuestions:currentQuestions.map(row=>{
-  if(row[7]==='kerr')return previousFilm
+const set=start>=800?currentQuestions:currentQuestions.map(row=>{
+  if(row[7]==="kerr"){
+    if(start<700)return previousFilm
+    const original=row.slice()
+    original[9]={...row[9],tolerance:100}
+    return original
+  }
   if(start<500 && row[7]==='robot')return previousTV
   return row
 })

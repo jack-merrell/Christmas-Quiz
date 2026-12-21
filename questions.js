@@ -29,7 +29,7 @@ export default [
     12, "Zendaya wearing large gold discs with raised centres and intricate patterns"],
   ["Sport", "Josh Kerr broke the world mile record in London in July. How many seconds did he run it in?",
     22266 - 20000, null, null, null, null,
-    "kerr", "Josh Kerr celebrating at the finish", {min:20000, max:26000, unit:"seconds", scale:100, tolerance:100},
+    "kerr", "Josh Kerr celebrating at the finish", {min:20000, max:26000, unit:"seconds", scale:100, tolerance:200},
     "Kerr called his record attempt “Project 222”."],
   ["Theatre", "Which film director will make their theatre debut with The Popinjay Cavalier, a West End comedy starring Sacha Baron Cohen?",
     0, "Quentin Tarantino", "Woody Allen", "Sofia Coppola", "Yorgos Lanthimos",
