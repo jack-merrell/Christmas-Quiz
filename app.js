@@ -102,7 +102,7 @@ proceedButton.onclick=()=>{
 }
 function showHeight(input,value){
   input.value=value
-  const label=value+' '+state.range.unit
+  const label=state.range.scale?formatSeconds(value):value+' '+state.range.unit
   input.setAttribute('aria-valuetext',label)
   document.querySelector('#heightValue').textContent=label
   input.classList.add('chosen')
@@ -164,6 +164,37 @@ function heightControl(){
       ${!state.name||reveal?'disabled':''} oninput="chooseHeight(this)" onclick="if(!this.classList.contains('chosen'))chooseHeight(this)">
     <div class="ticks" aria-hidden="true">${ticks}</div>
     ${reveal&&state.name?`<div class="chip">${choice==null?'No answer':'Your answer · '+(choice+min)+' '+unit+(choice===correct?' ✓':' ✕')}</div>`:''}
+  </div>`
+}
+function formatSeconds(value){
+  return (value/100).toFixed(2)+' s'
+}
+function adjustTime(delta){
+  const input=document.querySelector('#height')
+  input.value=Number(input.value)+delta
+  chooseHeight(input)
+}
+function mileControl(){
+  const {choice,correct,reveal,range:{min,max,tolerance,scale}}=state
+  const value=reveal?min+correct:choice==null?(min+max)/2:min+choice
+  const time=formatSeconds(value)
+  if(reveal){
+    const clock=Math.floor(value/6000)+':'+(value%6000/100).toFixed(2).padStart(5,'0')
+    return `<div class="measure mile solution">
+      <strong class="record">${time} <span>(${clock})</span></strong>
+      <p>${state.fact}</p>
+      ${state.name?`<div class="chip">${choice==null?'No answer':'Your guess · '+formatSeconds(min+choice)+(state.earned?' ✓ +1':' ✕')}</div>`:''}
+    </div>`
+  }
+  const label=choice==null?'Pick a time':time
+  return `<div class="measure mile">
+    ${state.name?`<output id="heightValue" for="height">${label}</output>`:''}
+    <input type="range" id="height" aria-label="Mile time in seconds" aria-valuetext="${time}"
+      class="${choice==null?'':'chosen'}" min="${min}" max="${max}" step="1" value="${value}"
+      ${state.name?'':'disabled'} oninput="chooseHeight(this)" onclick="if(!this.classList.contains('chosen'))chooseHeight(this)">
+    <div class="ticks" aria-hidden="true">${[min,(min+max)/2,max].map(t=>`<span>${t/scale}s</span>`).join('')}</div>
+    ${state.name?`<div class="fine-time">${[-10,-1,1,10].map(delta=>`<button type="button" aria-label="${delta<0?'Subtract':'Add'} ${(Math.abs(delta)/scale).toFixed(2)} seconds" onclick="adjustTime(${delta})">${delta<0?'−':'+'}${(Math.abs(delta)/scale).toFixed(2)}</button>`).join('')}</div>`:''}
+    <div class="time-rule">Within ${tolerance/scale} second earns 1 point</div>
   </div>`
 }
 function renderPoll(){
@@ -312,7 +343,7 @@ const existingVideo=main.querySelector('video[data-round="'+photo+'"]')
 const nextLabel=reveal
   ? (number===total?'Show final scores':'Reveal answer '+(number+1))
   : (number===total?'Reveal answer 1':'Next question')
-const controls=`${state.tapMap?countryMap():state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${!state.name||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
+const controls=`${state.tapMap?countryMap():state.range?.scale?mileControl():state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${!state.name||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
 ${host?`<p id="answered">${answered} of ${players.length} answered</p><button class="primary" onclick="advance()">${nextLabel}</button>`:''}
 ${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</div>':''}`
 const heading=`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${prompt}</h3>`

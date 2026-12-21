@@ -27,9 +27,10 @@ export default [
   ["Fashion", "Zendaya’s earrings at a London photocall for The Odyssey may contain artefacts up to 3,000 years old. Which country are they from?",
     1, "Greece", "Iran", "Egypt", "Turkey",
     12, "Zendaya wearing large gold discs with raised centres and intricate patterns"],
-  ["Film", "Ramayana: Rise of a Legend opened in November 2026 as India’s most expensive film. Its exiled prince is the human incarnation of which Hindu deity?",
-    1, "Brahma", "Vishnu", "Shiva", "Lakshmi",
-    15, "A throne room scene from Ramayana: Rise of a Legend"],
+  ["Sport", "Josh Kerr broke the world mile record in London in July. How many seconds did he run it in?",
+    22266 - 20000, null, null, null, null,
+    "kerr", "Josh Kerr celebrating at the finish", {min:20000, max:26000, unit:"seconds", scale:100, tolerance:100},
+    "Kerr called his record attempt “Project 222”."],
   ["Theatre", "Which film director will make their theatre debut with The Popinjay Cavalier, a West End comedy starring Sacha Baron Cohen?",
     0, "Quentin Tarantino", "Woody Allen", "Sofia Coppola", "Yorgos Lanthimos",
     20, "An illustration of Sacha Baron Cohen brandishing a sword"],
@@ -66,3 +67,8 @@ export default [
 export const previousTV=["Television", "Which hit TV show from the 2010s announced its return in October with a mock video call between cast members?",
     3, "Orange Is the New Black", "Parks and Recreation", "Fleabag", "Girls",
     28, "Scenes from the four shows, in answer order"]
+
+// Keep the original Q10 and answer key for games already in progress.
+export const previousFilm=["Film", "Ramayana: Rise of a Legend opened in November 2026 as India’s most expensive film. Its exiled prince is the human incarnation of which Hindu deity?",
+    1, "Brahma", "Vishnu", "Shiva", "Lakshmi",
+    15, "A throne room scene from Ramayana: Rise of a Legend"]

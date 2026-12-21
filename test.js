@@ -54,6 +54,14 @@ assert.deepEqual(state.options,['2 inches','3 inches','4 inches','5 inches','6 i
 assert.equal(state.answered,0)
 for(const a of [0,1,2,3,4])assert.equal((await call(p,'pick',step,a)).choice,a)
 for(const a of [-1,2.5,5])assert.equal((await call(p,'pick',step,a)).choice,4)
+}else if(i===9){
+  assert.match(title,/Josh Kerr/)
+  assert.deepEqual(state.options,[])
+  assert.equal(state.fact,undefined)
+  assert.equal(state.earned,undefined)
+  assert.equal(state.range.min+c,22266)
+  for(const a of [0,6000,2265])assert.equal((await call(p,'pick',step,a)).choice,a)
+  for(const a of [-1,6001,2266.5])assert.equal((await call(p,'pick',step,a)).choice,2265)
 }else assert.deepEqual(state.options,qs[i].slice(3,7))
 assert.equal(state.photo,qs[i][7])
 assert.ok(state.alt)
@@ -140,6 +148,11 @@ assert.equal((await call(p,'read')).choice,c)
 const wrong=await call(q,'pick',state.step,c)
 assert.equal(wrong.choice,i===1?4:(c+1)%4)
 assert.equal(wrong.scores,undefined)
+if(i===9){
+  assert.match(state.fact,/Project 222/)
+  assert.equal((await call(p,'read')).earned,true)
+  assert.equal(wrong.earned,false)
+}
 assert.equal((await call(q,'next',state.step)).step,state.step)
 state=await call(h,'next',state.step)
 }
@@ -337,3 +350,29 @@ assert.equal(state.tapMap,undefined)
 assert.equal((await call(p,'pick',state.step,2)).choice,2)
 assert.equal((await call(h,'next',state.step)).number,earrings+2)
 console.log('Passed map isolation and pre-update room compatibility')
+
+
+// The vote and final scores must agree at both inclusive hundredth boundaries.
+for(const [a,b] of [[2166,2165],[2366,2367]]){
+  code=(await call(h,'create')).code
+  await call(p,'join')
+  await call(q,'join')
+  db.prepare('UPDATE rooms SET step=718 WHERE code=?').run(code)
+  await call(p,'pick',718,a)
+  await call(q,'pick',718,b)
+  assert.equal((await call(h,'next',718)).poll,true)
+  assert.deepEqual((await call(h,'next',720)).leaders,['A'])
+  db.prepare('UPDATE rooms SET step=752 WHERE code=?').run(code)
+  assert.equal((await call(p,'read')).earned,true)
+  assert.equal((await call(q,'read')).earned,false)
+  db.prepare('UPDATE rooms SET step=742 WHERE code=?').run(code)
+  assert.deepEqual((await call(h,'read')).scores,[{name:'A',score:1},{name:'B',score:0}])
+}
+db.prepare('UPDATE rooms SET step=618 WHERE code=?').run(code)
+assert.match((await call(h,'read')).title,/Ramayana/)
+await call(p,'pick',618,1)
+db.prepare('UPDATE rooms SET step=652 WHERE code=?').run(code)
+assert.equal((await call(p,'read')).correct,1)
+db.prepare('UPDATE rooms SET step=642 WHERE code=?').run(code)
+assert.equal((await call(h,'read')).scores[0].score,1)
+console.log('Passed mile boundaries, halfway standings and pre-mile room scoring')
