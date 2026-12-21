@@ -59,7 +59,7 @@ export default [
     0, "Bibles", "Cookery books", "Science books", "DIY manuals",
     39, "Shelves filled with books"],
   ["Fake News", "Three of these stories happened in 2026 – which one is FAKE NEWS?",
-    3, "Fiona the hippo swallowed a visitor’s hat after a ceiling fan flung it into her enclosure.",
+    3, "Fiona the hippo swallowed a visitor’s hat that a ceiling fan flung into her enclosure and died days later.",
     "Police pulled over a driver who was buttering a bagel while steering with his knees.",
     "Runners completed a marathon inside IKEA and had to assemble their own medals.",
     "A German supermarket opened a checkout lane for shoppers who promised not to make small talk.",
