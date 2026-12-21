@@ -306,7 +306,7 @@ return
 const {reveal,number,total,photo,alt}=state
 const [prompt,...lines]=title.split('\n')
 const verse=lines.join('<br>').replace('_____',reveal?('<strong>'+options[correct]+'</strong>'):'<span class="blank" aria-label="blank">_____</span>')
-const existingVideo=main.querySelector('video')
+const existingVideo=main.querySelector('video[data-round="'+photo+'"]')
 const nextLabel=reveal
   ? (number===total?'Show final scores':'Reveal answer '+(number+1))
   : (number===total?'Reveal answer 1':'Next question')
@@ -333,18 +333,19 @@ if(photo==='robot'){
   return
 }
 panel(`${heading}${photo==='poetry'?`<blockquote class="verse">${verse}</blockquote>
-<div class="poetry-scene"><img class="reader" src="/photos/poetry.jpg" alt="${alt}"><img class="boat" alt="The Owl and the Pussycat in a pea-green boat" src="data:image/png;base64,BOATIMAGE"></div>`:photo==="joe"?'<div class="pudding-scene"><div id="clip"></div><img class="puddings" alt="" src="data:image/png;base64,PUDDINGIMAGE"></div>':photo?`<img class="clue" src="/photos/${photo}.jpg" alt="${alt}">`:""}
+<div class="poetry-scene"><div id="clip"></div><img class="boat" alt="The Owl and the Pussycat in a pea-green boat" src="data:image/png;base64,BOATIMAGE"></div>`:photo==="joe"?'<div class="pudding-scene"><div id="clip"></div><img class="puddings" alt="" src="data:image/png;base64,PUDDINGIMAGE"></div>':photo?`<img class="clue" src="/photos/${photo}.jpg" alt="${alt}">`:""}
 ${controls}`,true)
-if(photo==='joe'){
+if(photo==='joe'||photo==='poetry'){
   const video=existingVideo||document.createElement('video')
   if(!existingVideo){
-    video.className='clue'
+    video.dataset.round=photo
+    video.className=photo==='poetry'?'reader':'clue'
     video.defaultMuted=video.muted=video.loop=video.autoplay=video.playsInline=true
     for(const attr of ['muted','loop','autoplay','playsinline','webkit-playsinline'])video.setAttribute(attr,'')
-    video.poster='/photos/joe.jpg'
+    video.poster=photo==='poetry'?'/photos/poetry.jpg?v=owl':'/photos/joe.jpg'
     video.setAttribute('aria-label',alt)
-    video.src='/joe.mp4'
-    video.onerror=()=>{const img=new Image();img.src=video.poster;img.className='clue';img.alt=alt;video.replaceWith(img)}
+    video.src=photo==='poetry'?'/owl.mp4':'/joe.mp4'
+    video.onerror=()=>{const img=new Image();img.src=video.poster;img.className=video.className;img.alt=alt;video.replaceWith(img)}
   }
   document.querySelector('#clip').replaceWith(video)
   video.play()?.catch(()=>{})

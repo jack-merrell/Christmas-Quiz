@@ -11,8 +11,9 @@ export default {async fetch(req,{DB}){
 const url=new URL(req.url)
 if(url.pathname==='/favicon.ico')return new Response(decodeMedia(FAVICON),{headers:{'Content-Type':'image/x-icon','Cache-Control':'public, max-age=86400'}})
 if(url.pathname==='/clock')return Response.json(Date.now(),{headers:{'Cache-Control':'no-store'}})
-if(url.pathname==='/joe.mp4'||url.pathname==='/race.mp4'){
-const bytes=decodeMedia(url.pathname==='/race.mp4'?HINT:VIDEO)
+const clip={'/joe.mp4':VIDEO,'/race.mp4':HINT,'/owl.mp4':OWL}[url.pathname]
+if(clip){
+const bytes=decodeMedia(clip)
 const headers={'Content-Type':'video/mp4','Accept-Ranges':'bytes','Cache-Control':'public, max-age=86400'}
 const range=req.headers.get('Range')?.match(/^bytes=(\d+)-(\d*)$/)
 if(range){
