@@ -12,7 +12,7 @@ const url=new URL(req.url)
 if(url.pathname==='/favicon.ico')return new Response(decodeMedia(FAVICON),{headers:{'Content-Type':'image/x-icon','Cache-Control':'public, max-age=86400'}})
 if(url.pathname==='/credits')return new Response(CREDITS,{headers:{'Content-Type':'text/html;charset=utf-8'}})
 if(url.pathname==='/clock')return Response.json(Date.now(),{headers:{'Cache-Control':'no-store'}})
-const clip={'/joe.mp4':VIDEO,'/race.mp4':HINT,'/owl.mp4':OWL}[url.pathname]
+const clip={'/kane.mp4':KANE,'/joe.mp4':VIDEO,'/race.mp4':HINT,'/owl.mp4':OWL}[url.pathname]
 if(clip){
 const bytes=decodeMedia(clip)
 const headers={'Content-Type':'video/mp4','Accept-Ranges':'bytes','Cache-Control':'public, max-age=86400'}
@@ -25,7 +25,7 @@ if(range){
 }
 return new Response(bytes,{headers})
 }
-const image=url.pathname.match(/^\/photos\/(legacy|joe|poetry|robot|press|athlete[1-5]|kerr|odyssey|portrait|[0-9]+)\.jpg$/)
+const image=url.pathname.match(/^\/photos\/(legacy|joe|poetry|robot|kane|press|athlete[1-5]|kerr|odyssey|portrait|[0-9]+)\.jpg$/)
 if(image){
 const src=PHOTOS[image[1]]
 if(!src)return new Response('Not found',{status:404})
@@ -50,10 +50,11 @@ const room=await sql('SELECT * FROM rooms WHERE code=? AND created>?',code,cutof
 if(!room)return fail('Room not found. Check the code or ask your host.')
 const host=room.host===id
 // Keep the question indices stable for rooms that have already started.
-const start=room.step<0?1000:Math.floor(room.step/100)*100
+const start=room.step<0?1100:Math.floor(room.step/100)*100
 const legacy=start===0
-const set=start>=1000?currentQuestions:currentQuestions.map(row=>{
-  if(row[0]==='Fake News')return previousComedy
+const set=start>=1100?currentQuestions:currentQuestions.map(row=>{
+  if(row[7]==='kane')return previousET
+  if(start<1000 && row[0]==='Fake News')return previousComedy
   if(start<900 && row[11])return previousTravel
   if(start<800 && row[7]==="kerr"){
     if(start<700)return previousFilm
@@ -116,8 +117,9 @@ const reveal=step>=reviewStart||step===voteStep+1
 // Store predictions separately under -1. Players are appended in join order.
 const n=poll?-1:reveal?step-reviewStart:questionIndex(step)
 if(action==='finishClip'){
-  if(!reveal || questions[n]?.[7]!=='robot')return fail('This clip is only available during the freeze frame reveal.')
-  return new Response(decodeMedia(FINISH),{headers:{'Content-Type':'video/mp4','Cache-Control':'private, no-store'}})
+  const media=questions[n]?.[7]
+  if(!reveal || !['robot','kane'].includes(media))return fail('This clip is only available during the answer reveal.')
+  return new Response(decodeMedia(media==='kane'?KANE_SOUND:FINISH),{headers:{'Content-Type':'video/mp4','Cache-Control':'private, no-store'}})
 }
 // Range picks and tolerances use integer steps (hundredths for the mile).
 function points(index,pick){

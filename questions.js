@@ -46,9 +46,9 @@ export default [
   ["Fashion", "Louis Vuitton teamed up with which artist’s estate for this year’s New York show?",
     3, "Roy Lichtenstein", "Jean-Michel Basquiat", "Andy Warhol", "Keith Haring",
     29, "A runway model wears a New York print with bold black outlines and green figures holding up a red apple"],
-  ["Film", "When asked how a healthy E.T. would feel to the touch, which word did Steven Spielberg use after “a little”?",
-    1, "Slimy", "Moist", "Sticky", "Mucky",
-    31, "A close-up of E.T."],
+  ["Sport", "What had Harry Kane just done before this interview?",
+    0, "Lost his voice belting out “Wonderwall”", "Become England’s most-capped player", "Led England to second place at the 2026 World Cup", "Tried to swap shirts with the referee by mistake",
+    "kane", "Harry Kane giving a pitchside interview"],
   ["Travel", "What did the Hôtel du Cap-Eden-Roc on the French Riviera ban this year to “preserve the peace and privacy” of its guests?",
     1, "Gen Z visitors", "Unauthorised photo shoots on hotel grounds", "Superlatives in social media posts about the hotel", "Selfie sticks",
     33, "The hotel and its pool overlooking the Mediterranean"],
@@ -83,3 +83,7 @@ export const previousTravel=["Travel", "Despite co-hosting the World Cup, the US
 export const previousComedy=["Comedy", "“Laughter is a protest scream against death, against the long goodbye.” Which comedian wrote that in All About Me! and turned 100 in June?",
     2, "Dick Van Dyke", "Woody Allen", "Mel Brooks", "John Cleese",
     40, "The four comedians, in answer order"]
+
+export const previousET=["Film", "When asked how a healthy E.T. would feel to the touch, which word did Steven Spielberg use after “a little”?",
+    1, "Slimy", "Moist", "Sticky", "Mucky",
+    31, "A close-up of E.T."]

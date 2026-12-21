@@ -84,7 +84,7 @@ assert.equal(Buffer.from(await photo.arrayBuffer()).readUInt16BE(0),0xffd8)
 }
 assert.equal(state.correct,undefined)
 assert.equal(state.reveal,false)
-if(i===13)assert.equal((await finishClip(p)).status,400)
+if(i===13||i===15)assert.equal((await finishClip(p)).status,400)
 if(i===5){
 assert.match(title,/Devil Woman/)
 assert.ok(state.musicStart>Date.now())
@@ -156,11 +156,11 @@ if(i===12){
   assert.match(state.fact,/34 laps/)
 }else assert.equal(state.photo,qs[i][7])
 assert.equal(state.correct,c)
-if(i===13){
+if(i===13||i===15){
   for(const who of [h,p]){
     const finish=await finishClip(who)
     assert.equal(finish.headers.get('content-type'),'video/mp4')
-    assert.ok(Buffer.from(await finish.arrayBuffer()).equals(fs.readFileSync('race-Answer.mp4')))
+    assert.ok(Buffer.from(await finish.arrayBuffer()).equals(fs.readFileSync(i===15?'harry.mp4':'race-Answer.mp4')))
   }
 }else assert.equal((await finishClip(h)).status,400)
 assert.equal(state.scores,undefined)
@@ -412,3 +412,6 @@ assert.equal((await call(h,'read')).category,'Travel')
 
 db.prepare('UPDATE rooms SET step=940 WHERE code=?').run(code)
 assert.equal((await call(h,'read')).category,'Comedy')
+db.prepare('UPDATE rooms SET step=1032 WHERE code=?').run(code)
+assert.match((await call(h,'read')).title,/Spielberg/)
+assert.ok(Buffer.from(await (await handle(new Request('http://local/kane.mp4'))).arrayBuffer()).equals(fs.readFileSync('harry-muted.mp4')))

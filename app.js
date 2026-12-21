@@ -392,12 +392,15 @@ function updateStart(){
 }
 // Keep the video mounted when votes or the host's answer count change.
 let finishURL
-async function playRace(reveal){
+async function playRoundClip(reveal,photo){
   const video=document.querySelector('#race')
   const play=document.querySelector('#racePlay')
+  const kane=photo==='kane'
+  video.muted=!(kane && reveal)
+  video.loop=kane && !reveal
   const fallback=()=>{
     play.hidden=false
-    play.textContent='Play clip'
+    play.textContent=kane && reveal?'Play with sound':'Play clip'
   }
   video.onended=()=>{
     play.hidden=false
@@ -418,7 +421,7 @@ async function playRace(reveal){
           if(finishURL)URL.revokeObjectURL(finishURL)
           finishURL=URL.createObjectURL(blob)
           video.src=finishURL
-        }else video.src='/race.mp4'
+        }else video.src=kane?'/kane.mp4':'/race.mp4'
       }
       if(video.ended)video.currentTime=0
       await video.play()
@@ -433,7 +436,10 @@ async function playRace(reveal){
 let introTimer
 function render(){
 clearTimeout(introTimer)
-if(finishURL && !(state.photo==='robot' && state.reveal)){
+const clipKey=state.code+'-'+state.step
+const mounted=main.querySelector('#race')
+if(mounted && mounted.dataset.clip!==clipKey)mounted.pause()
+if(finishURL && mounted?.dataset.clip!==clipKey){
   URL.revokeObjectURL(finishURL)
   finishURL=null
 }
@@ -478,17 +484,17 @@ if(state.tapMap){
   bindCountryMap()
   return
 }
-if(photo==='robot'){
+if(photo==='robot'||photo==='kane'){
   const race=main.querySelector('#raceAnswers')
-  if(race){
+  if(race && mounted?.dataset.clip===clipKey){
     race.innerHTML=controls
     return
   }
-  panel(`${heading}<div class="race-scene">
-    <video id="race" muted playsinline webkit-playsinline poster="/photos/robot.jpg" aria-label="${reveal?'Race finish':alt}"></video>
+  panel(`${heading}<div class="race-scene ${photo}">
+    <video id="race" data-clip="${clipKey}" ${photo==="kane" && reveal?"":"muted"} playsinline webkit-playsinline poster="/photos/${photo}.jpg" aria-label="${reveal&&photo==="robot"?'Race finish':alt}"></video>
     <button type="button" id="racePlay" hidden>Play clip</button>
   </div><div id="raceAnswers">${controls}</div>`,true)
-  playRace(reveal)
+  playRoundClip(reveal,photo)
   return
 }
 panel(`${heading}${photo==='poetry'?`<blockquote class="verse">${verse}</blockquote>
