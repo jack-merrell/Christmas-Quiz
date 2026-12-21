@@ -99,19 +99,25 @@ const me=await sql('SELECT name FROM players WHERE room=? AND id=?',code,id).fir
 if(playingHost && !me)return fail('That name is taken. Try another.')
 if(!host&&!me)return fail(action=='join'?'That name is taken. Try another.':'Join the room to play.')
 // Player metadata at -2 stays outside the vote (-1) and scored answers.
-if((playingHost || (action==='join'&&!host)) && /^[0-7]$/.test(String(avatar))){
+const validAvatar=/^(?:[0-9]|1[0-5])$/.test(String(avatar))
+if(action==='avatar' && !host && room.step===-1){
+  if(!validAvatar)return fail('Choose a character.')
+  await sql('INSERT OR REPLACE INTO picks SELECT ?,?,-2,? WHERE EXISTS(SELECT 1 FROM rooms WHERE code=? AND step=-1)',code,id,Number(avatar),code).run()
+}
+if((playingHost || (action==='join'&&!host)) && validAvatar){
   await sql('INSERT OR IGNORE INTO picks VALUES(?,?,?,?)',code,id,-2,Number(avatar)).run()
 }
 if(action==='audio'){
 return new Response(decodeMedia(TRACK),{headers:{'Content-Type':'audio/mpeg','Cache-Control':'private, no-store'}})
 }
 const playerCount=async()=>(await sql('SELECT count(*) AS size FROM players WHERE room=?',code).first()).size
-const opensAt=()=>room.music_start ? room.music_start+8000 : 0
+// The room's cue timestamp gates either the opening countdown or the music intro.
+const opensAt=()=>room.music_start ? room.music_start+(room.step===start?0:8000) : 0
 if(Date.now()>=opensAt()&&action=='next'&&host&&step===room.step&&step!==end){
 let next=nextStep(step)
 // Skip both prediction steps for a solo player. Keep later question indices stable.
 if(next===voteStep && await playerCount()===1)next+=2
-const musicStart=next<end && next!==voteStep && next!==voteStep+1 && questions[questionIndex(next)]?.[1].includes('Devil Woman') ? Date.now()+2500 : null
+const musicStart=next===start && req.headers.has("x-countdown") ? Date.now()+5400 : next<end && next!==voteStep && next!==voteStep+1 && questions[questionIndex(next)]?.[1].includes('Devil Woman') ? Date.now()+2500 : null
 const result=await sql('UPDATE rooms SET step=?,music_start=? WHERE code=? AND step=? AND EXISTS(SELECT 1 FROM players WHERE room=?)',next,musicStart,code,step,code).run()
 if(result.meta.changes)Object.assign(room,{step:next,music_start:musicStart})
 }
@@ -141,7 +147,9 @@ const submitted=req.headers.get('x-step')
 if(submitted===String(step))await sql('INSERT OR REPLACE INTO picks SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM rooms WHERE code=? AND step=?)',code,id,n,a,code,step).run()
 }
 const {results}=await sql('SELECT players.name,players.id,picks.a,icons.a AS avatar FROM players LEFT JOIN picks icons ON icons.room=players.room AND icons.id=players.id AND icons.n=-2 LEFT JOIN picks ON players.id=picks.id AND players.room=picks.room AND picks.n=? WHERE players.room=? ORDER BY players.rowid',n,code).all()
-const state={serverTime:Date.now(),code,host,step,musicStart:room.music_start,opensAt:opensAt(),total:questions.length,name:me?.name,avatars:results.map((p,i)=>p.avatar??i%8),players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
+// Older pages only know the original eight characters.
+const avatarCount=req.headers.get("x-avatars")==="16"?16:8
+const state={serverTime:Date.now(),code,host,step,musicStart:step===start?null:room.music_start,opensAt:opensAt(),countdown:step===start && !!room.music_start,total:questions.length,name:me?.name,avatars:results.map((p,i)=>(p.avatar??i%8)%avatarCount),players:results.map(p=>p.name),answered:results.filter(p=>p.a!=null).length,choice:results.find(p=>p.id===id)?.a}
 if(poll){
   Object.assign(state,{poll:true,reveal,resume:halfway+1})
   if(reveal){

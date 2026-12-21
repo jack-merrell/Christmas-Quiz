@@ -19,7 +19,7 @@ busy=action!=='read'
 
 try{
 const requestStart=performance.now()
-const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','x-step':String(state?.step)},body:JSON.stringify({id,code:state?.code,step:state?.step,action,...data}),signal:AbortSignal.timeout(8000)})
+const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','x-step':String(state?.step),'x-avatars':String(characters.length),'x-countdown':'1'},body:JSON.stringify({id,code:state?.code,step:state?.step,action,...data}),signal:AbortSignal.timeout(8000)})
 const s=await r.json()
 if(Number.isFinite(s.serverTime)){if(offset==null)offset=s.serverTime-(requestStart+performance.now())/2;delete s.serverTime}
 if(seq!==serial)return
@@ -39,6 +39,13 @@ if(s.host && s.step===-1 && state?.step===-1 && s.code===state.code){
   state=s
   document.querySelector('#roster').innerHTML=hostRoster(s.players)
   updateStart()
+  return
+}
+// Keep the character chooser open when someone else joins.
+if(!s.host && s.step===-1 && state?.step===-1 && s.code===state.code){
+  state=s
+  document.querySelector('#party').innerHTML=partyList()
+  if(action==='avatar')document.querySelector('#myCharacter').innerHTML=playerFace(s.players.indexOf(s.name))
   return
 }
 // Preserve a drag while other players submit their orders.
@@ -326,7 +333,15 @@ const characters=[
  ['Flower','#ff89bd','M40 15C59 -5 72 12 63 28C86 29 80 55 64 54C73 75 48 81 40 65C30 82 7 74 16 54C-5 53 -4 29 17 28C6 10 28 -2 40 15Z'],
  ['Bear','#e7ab72','M15 34C-7 23 13 -2 28 18Q40 14 52 18C68 -2 87 24 65 34Q82 72 40 72T15 34Z'],
  ['Snowman','#fff','M9 44a31 29 0 1 0 62 0a31 29 0 1 0 -62 0','<path fill="#65caff" d="M15 27Q40 -15 65 27Z"/><rect x="10" y="21" width="60" height="8" rx="4" fill="#65caff"/>'],
- ['Pudding','#bc7350','M8 42a32 30 0 1 0 64 0a32 30 0 1 0 -64 0','<path fill="white" d="M8 35Q16 11 40 11T72 35L58 28Q49 39 40 28Q28 38 20 28Z"/><circle cx="40" cy="10" r="7" fill="#ff5478"/>']
+ ['Pudding','#bc7350','M8 42a32 30 0 1 0 64 0a32 30 0 1 0 -64 0','<path fill="white" d="M8 35Q16 11 40 11T72 35L58 28Q49 39 40 28Q28 38 20 28Z"/><circle cx="40" cy="10" r="7" fill="#ff5478"/>'],
+ ['Heart','#ff648c','M40 73C-33 26 21 -9 40 20C59 -9 113 26 40 73Z'],
+ ['Tree','#67d896','M40 4L16 30H23L7 51H17L4 67H76L63 51H73L57 30H64Z'],
+ ['Bunny','#ffbfe3','M19 28C-3 -4 33 -9 35 24H45C47 -9 83 -4 61 28C88 48 69 73 40 73S-8 48 19 28Z'],
+ ['Orange','#ff9a38','M9 45a31 29 0 1 0 62 0a31 29 0 1 0 -62 0','<path fill="#62d69c" d="M40 17Q43 0 65 6Q62 21 40 17Z"/>'],
+ ['Alien','#b2eb55','M8 43Q8 19 40 19T72 43Q72 71 40 71T8 43Z','<path d="M40 19V8"/><circle cx="40" cy="8" r="6"/><path fill="#fff" d="M25 40Q40 22 55 40Q40 58 25 40Z"/><circle cx="40" cy="40" r="4"/>'],
+ ['Crown','#ffcf38','M12 64L4 15L25 28L40 6L55 28L76 15L68 64Z','<path d="M12 60H68"/>'],
+ ['Cloud','#8ad9ff','M22 65C-2 65 -2 33 17 33C17 4 57 2 60 30C84 30 82 65 59 65Z'],
+ ['Mushroom','#fff4de','M22 28H58L62 58Q62 73 40 73T18 58Z','<path fill="#ff6363" d="M5 32C5 -4 75 -4 75 32Z"/><g fill="white" stroke="none"><circle cx="40" cy="17" r="6"/><circle cx="20" cy="24" r="4"/><circle cx="60" cy="24" r="4"/></g>']
 ]
 function face(i){
  const [,colour,path,extra='']=characters[i]
@@ -335,8 +350,7 @@ function face(i){
 function playerFace(i){
  return face(state.avatars?.[i]??i%characters.length)
 }
-function picker(){
- const initial=Math.floor(Math.random()*characters.length)
+function picker(initial=Math.floor(Math.random()*characters.length)){
  return `<fieldset class="picker"><legend>Pick your character</legend><div>${characters.map(([label],i)=>`<label><input type="radio" name="avatar" aria-label="${label}" value="${i}" ${i===initial?'checked':''}>${face(i)}</label>`).join('')}</div></fieldset>`
 }
 const crown='<svg class="crown" aria-hidden="true" viewBox="0 0 48 44" stroke="#191627" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffcf38" d="M8 33 3 9l13 10L24 3l8 16L45 9l-5 24Z"/><path d="M10 40h28"/></svg>'
@@ -368,8 +382,38 @@ function renderPoll(){
  if(!answered)show()
  else halfwayTimer=setTimeout(show,3000)
 }
-function roster(players){
-  return `<p>Players (${players.length})</p>${players.map((p,i)=>'<span class="chip">'+playerFace(i)+escapeName(p)+'</span>').join('')||'Waiting for players…'}`
+function partyList(){
+  const {players,name}=state
+  return `<div class="party-title">In the room <b>${players.length}</b></div>
+    <div class="party-names">${players.map((p,i)=>`<span class="${p===name?'me':''}">${playerFace(i)}${escapeName(p)}</span>`).join('')}</div>`
+}
+function playerLobby(){
+  const {players,name,code,avatars}=state
+  const me=players.indexOf(name)
+  main.innerHTML=`<section class="player-lobby">
+    <button id="changeLook" aria-haspopup="dialog" aria-label="Change character">
+      <span id="myCharacter">${playerFace(me)}</span>
+      <span class="edit-look">Change character</span>
+    </button>
+    <h2>You’re in!</h2><div class="name-sticker">${escapeName(name)}</div>
+    <p class="standby">Waiting for the host to start<span aria-hidden="true"><i></i><i></i><i></i></span></p>
+    <div class="party-ticket">
+      <div id="party" aria-live="polite">${partyList()}</div>
+      <footer><span>Room code <strong>${code}</strong></span><a href="/">Home</a></footer>
+    </div>
+    <dialog id="looks" aria-label="Change character">${picker(avatars[me])}<form method="dialog"><button class="small">Close</button></form></dialog>
+  </section>`
+  const looks=document.querySelector('#looks')
+  const change=document.querySelector('#changeLook')
+  change.prepend(document.querySelector('#home').content.querySelector('.doodles').cloneNode(true))
+  change.onclick=()=>{
+    looks.querySelectorAll('input')[state.avatars[me]].checked=true
+    looks.showModal()
+  }
+  looks.onchange=e=>{
+    looks.close()
+    act('avatar',{avatar:e.target.value})
+  }
 }
 function hostRoster(players){
   const names=players.map((p,i)=>'<span>'+playerFace(i)+escapeName(p)+'</span>').join('')
@@ -483,11 +527,17 @@ document.body.classList.toggle('playing',state.step>=0)
 const {step,host,players,code,name,scores,category,title,choice,correct,options,answered}=state
 if(step===-1){
 if(host)return hostLobby(code,players)
-panel(`<div class="tag">You’re in, ${escapeName(name)}!</div><div class="lobby-code">Room code <strong>${code}</strong></div>${roster(players)}<p>Waiting for the host to start…</p><button class="small" onclick="location.href='/'">Home</button>`)
-return
+return playerLobby()
 }
 const remaining=state.opensAt-(performance.now()+offset)
 if(remaining>0){
+  if(state.countdown){
+    const beat=Math.min(4,Math.floor(remaining/1000))
+    const label=['Go!','1','2','3','Ready?'][beat]
+    main.innerHTML=`<div class="countdown beat-${beat}" role="status"><div>${label}</div></div>`
+    introTimer=setTimeout(render,Math.ceil(remaining-beat*1000)+1)
+    return
+  }
   const cue=state.musicStart
   introTimer=setTimeout(()=>{if(state?.musicStart===cue)render()},Math.ceil(remaining))
   panel(`<div class="tag">Music · Question ${state.number} of ${state.total}</div>

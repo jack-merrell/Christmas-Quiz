@@ -433,3 +433,24 @@ db.prepare('UPDATE rooms SET step=1142 WHERE code=?').run(code)
 state=await call(h,'read')
 assert.deepEqual(state.avatars,[5,7])
 assert.deepEqual(state.scores.map(p=>p.score),[0,0])
+
+code=(await call(h,'create')).code
+async function lobbyAction(id,action,avatar){
+  const r=await handle(new Request('http://local/api',{method:'POST',headers:{'Content-Type':'application/json','x-avatars':'16','x-countdown':'1'},body:JSON.stringify({id,code,action,avatar,name:'Mum',step:-1})}))
+  return r.json()
+}
+await lobbyAction(p,'join',0)
+assert.deepEqual((await lobbyAction(p,'avatar',15)).avatars,[15])
+assert.deepEqual((await lobbyAction(h,'read')).avatars,[15])
+assert.ok((await lobbyAction(p,'avatar',16)).error)
+const opening=await lobbyAction(h,'next')
+assert.ok(opening.countdown && !opening.musicStart)
+assert.equal((await lobbyAction(p,'avatar',1)).avatars[0],15)
+Date.now=()=>opening.opensAt-1
+assert.equal((await call(p,'pick',opening.step,2)).choice,null)
+assert.equal((await call(h,'next',opening.step)).step,opening.step)
+Date.now=()=>opening.opensAt
+assert.equal((await call(p,'pick',opening.step,2)).choice,2)
+assert.equal((await call(h,'next',opening.step)).opensAt,0)
+Date.now=realNow
+console.log('Passed lobby avatar changes and countdown locks')
