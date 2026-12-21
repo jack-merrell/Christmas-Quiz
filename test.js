@@ -64,11 +64,18 @@ for(const a of [-1,2.5,5])assert.equal((await call(p,'pick',step,a)).choice,4)
   for(const a of [0,6000,2265])assert.equal((await call(p,'pick',step,a)).choice,a)
   for(const a of [-1,6001,2266.5])assert.equal((await call(p,'pick',step,a)).choice,2265)
 }else assert.deepEqual(state.options,qs[i].slice(3,7))
+if(i===12){
+  assert.deepEqual(state.ranking,qs[i][11])
+  assert.notEqual(state.initial,c)
+  assert.equal(state.points,undefined)
+  assert.equal((await call(p,'pick',step,11234)).choice,null)
+}else{
 assert.equal(state.photo,qs[i][7])
 assert.ok(state.alt)
 const photo=await handle(new Request('http://local/photos/'+state.photo+'.jpg'))
 assert.equal(photo.headers.get('content-type'),'image/jpeg')
 assert.equal(Buffer.from(await photo.arrayBuffer()).readUInt16BE(0),0xffd8)
+}
 assert.equal(state.correct,undefined)
 assert.equal(state.reveal,false)
 if(i===13)assert.equal((await finishClip(p)).status,400)
@@ -88,15 +95,15 @@ const s=await call(p,'pick',step,c)
 assert.equal(s.correct,undefined)
 assert.equal(s.musicStart,state.musicStart)
 assert.equal(s.scores,undefined)
-assert.equal((await call(p,'pick',step,(c+1)%4)).choice,(c+1)%4)
+assert.equal((await call(p,'pick',step,(i===12?12345:(c+1)%4))).choice,(i===12?12345:(c+1)%4))
 assert.equal((await call(h,'read')).answered,1)
 assert.equal((await call(p,'pick',step,c)).choice,c)
 await call(q,'pick',step,c)
-await call(q,'pick',step,i===1?4:(c+1)%4)
+await call(q,'pick',step,i===1?4:(i===12?12345:(c+1)%4))
 assert.equal((await call(h,'read')).answered,2)
 state=await call(h,'next',step)
 if(i===5)Date.now=realNow
-const late=await call(p,'pick',step,(c+1)%4)
+const late=await call(p,'pick',step,(i===12?12345:(c+1)%4))
 if(!state.reveal)assert.equal(late.choice,null)
 if(i===9){
   const vote=state.step
@@ -135,7 +142,10 @@ assert.equal(state.title,title)
 assert.equal(Boolean(state.tapMap),i===earrings)
 assert.equal(state.reveal,true)
 assert.equal(state.musicStart,null)
-assert.equal(state.photo,qs[i][7])
+if(i===12){
+  assert.equal((await call(p,'read')).points,5)
+  assert.equal((await call(q,'read')).points,0)
+}else assert.equal(state.photo,qs[i][7])
 assert.equal(state.correct,c)
 if(i===13){
   for(const who of [h,p]){
@@ -147,7 +157,7 @@ if(i===13){
 assert.equal(state.scores,undefined)
 assert.equal((await call(p,'read')).choice,c)
 const wrong=await call(q,'pick',state.step,c)
-assert.equal(wrong.choice,i===1?4:(c+1)%4)
+assert.equal(wrong.choice,i===1?4:(i===12?12345:(c+1)%4))
 assert.equal(wrong.scores,undefined)
 if(i===9){
   assert.match(state.fact,/Project 222/)
@@ -157,7 +167,7 @@ if(i===9){
 assert.equal((await call(q,'next',state.step)).step,state.step)
 state=await call(h,'next',state.step)
 }
-assert.deepEqual((await call(q,'read')).scores.map(p=>p.score),[qs.length,0])
+assert.deepEqual((await call(q,'read')).scores.map(p=>p.score),[24,0])
 assert.equal(state.total,qs.length)
 console.log(`Passed ${qs.length} questions, ${qs.length} reveals and final scores`)
 
@@ -178,7 +188,7 @@ for(const solo of [h,p]){
       Date.now=realNow
     }
   }
-  assert.deepEqual(state.scores,[{name:solo===h?'Jack':'A',score:qs.length}])
+  assert.deepEqual(state.scores,[{name:solo===h?'Jack':'A',score:24}])
 }
 console.log('Passed solo skip, review and scoring for playing host and single guest')
 
@@ -306,7 +316,7 @@ for(const row of qs){
   assert.equal(state.reveal,true)
   state=await call(h,'next',state.step)
 }
-assert.deepEqual(state.scores,[{name:'Jack',score:20},{name:'A',score:0}])
+assert.deepEqual(state.scores,[{name:'Jack',score:24},{name:'A',score:0}])
 code=(await call(h,'create')).code
 assert.equal((await call(h,'next')).step,-1)
 assert.equal((await call(h,'next',-1,0,'Jack')).number,1)
@@ -377,3 +387,16 @@ assert.equal((await call(p,'read')).correct,1)
 db.prepare('UPDATE rooms SET step=642 WHERE code=?').run(code)
 assert.equal((await call(h,'read')).scores[0].score,1)
 console.log('Passed mile boundaries, halfway standings and pre-mile room scoring')
+
+code=(await call(h,'create')).code
+await call(p,'join')
+db.prepare('UPDATE rooms SET step=926 WHERE code=?').run(code)
+assert.equal((await call(p,'pick',926,34152)).choice,34152)
+db.prepare('UPDATE rooms SET step=955 WHERE code=?').run(code)
+assert.equal((await call(p,'read')).points,3)
+db.prepare('UPDATE rooms SET step=942 WHERE code=?').run(code)
+state=await call(h,'read')
+assert.equal(state.maxScore,24)
+assert.equal(state.scores[0].score,3)
+db.prepare('UPDATE rooms SET step=826 WHERE code=?').run(code)
+assert.equal((await call(h,'read')).category,'Travel')

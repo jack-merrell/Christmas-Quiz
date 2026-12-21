@@ -37,9 +37,9 @@ export default [
   ["Film", "A museum opened near Salzburg this year to celebrate a film that flopped in Austria when it first came out. Which film?",
     2, "Amadeus", "The Third Man", "The Sound of Music", "The Piano Teacher",
     25, "Scenes from the four films, in answer order"],
-  ["Travel", "Despite co-hosting the World Cup, the US expected fewer overseas visitors in 2026. Which country sent slightly more visitors to the US in the first nine months of 2026 than in the same period in 2025?",
-    0, "Japan", "UK", "Brazil", "Italy",
-    26, "Travellers walking through an airport terminal"],
+  ["Sport", "Who topped Google’s UK trending athletes list in 2026? Rank these five from 1st to 5th.",
+    43152, null, null, null, null, null, null, null, null,
+    ["Arthur Fery","Erling Haaland","Harry Kane","Jude Bellingham","Tyson Fury"]],
   ["Freeze Frame", "At the World Humanoid Robot Games in Beijing, what did the white robot do next?",
     2, "Run into a cameraman", "Stop and wave to the crowd", "Crash into a wall", "Win and strike Usain Bolt’s lightning pose",
     "robot", "A white robot sprints down the track with a red robot behind it"],
@@ -72,3 +72,7 @@ export const previousTV=["Television", "Which hit TV show from the 2010s announc
 export const previousFilm=["Film", "Ramayana: Rise of a Legend opened in November 2026 as India’s most expensive film. Its exiled prince is the human incarnation of which Hindu deity?",
     1, "Brahma", "Vishnu", "Shiva", "Lakshmi",
     15, "A throne room scene from Ramayana: Rise of a Legend"]
+
+export const previousTravel=["Travel", "Despite co-hosting the World Cup, the US expected fewer overseas visitors in 2026. Which country sent slightly more visitors to the US in the first nine months of 2026 than in the same period in 2025?",
+    0, "Japan", "UK", "Brazil", "Italy",
+    26, "Travellers walking through an airport terminal"]

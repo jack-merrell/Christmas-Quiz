@@ -11,7 +11,7 @@ A family quiz with 20 questions about the year in culture. Everyone plays on the
 3. To compete too, tick **Play along as host** and enter your nickname. Leave it unticked to host only. Select **Start quiz**. Players can change their answer until you advance. Only the last saved choice counts. There’s no timer. Watch the answer count and select **Next question** when you’re ready.
 4. On question 10, use the slider to guess the mile time and slow your drag to adjust by hundredths of a second. Guesses within two seconds earn a point. With two or more players, everyone then votes for the player they think is leading. Select **Reveal results** to show the vote counts and actual leader or joint leaders. Predictions earn no points. Continue to question 11 when ready.
 5. After question 20, select **Reveal answer 1**. Step through the answers together. Each player sees their own pick alongside the correct answer.
-6. Select **Show final scores** to reveal the leaderboard. Each correct answer earns one point.
+6. Select **Show final scores** to reveal the leaderboard. Question 13 awards one point per athlete in the correct position. All other questions are worth one point each, for a maximum of 24.
 
 Lost your tab? Reopen the room link in the same browser on the same device. Rooms expire after 24 hours.
 

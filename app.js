@@ -41,6 +41,12 @@ if(s.host && s.step===-1 && state?.step===-1 && s.code===state.code){
   updateStart()
   return
 }
+// Preserve a drag while other players submit their orders.
+if(s.ranking && state?.step===s.step && state.code===s.code && main.querySelector('.ranks')){
+  state=s
+  if(s.host)document.querySelector('#answered').textContent=s.answered+' of '+s.players.length+' answered'
+  return
+}
 // Keep keyboard focus and the latest tap while an earlier pick is in flight.
 if(s.tapMap && state?.step===s.step && state.code===s.code && main.querySelector('.country-map')){
   state=s
@@ -231,6 +237,72 @@ function mileControl(){
     <div class="time-rule">1 point if you’re within ${tolerance/scale} ${tolerance===scale?'second':'seconds'}</div>
   </div>`
 }
+function rankCards(){
+  const {ranking,choice,initial,correct,reveal,name,points}=state
+  const play=name&&!reveal
+  const order=String(reveal?correct:choice??initial)
+  const caption=reveal?(name?'You scored '+points+' / 5':'Correct order'):(play?'Drag to rank · ':'')+'1 point per match'
+  return `<div class="rank-caption">${caption}</div><div class="ranks">${[...order].map((id,i)=>{
+    const athlete=ranking[id-1]
+    const mine=choice==null?0:String(choice).indexOf(id)+1
+    return `<div class="athlete ${play?'movable':''} ${reveal&&mine===i+1?'match':''}" data-id="${id}">
+      <span class="place">${i+1}</span><span class="headshot"><img draggable="false" alt="" src="/photos/athlete${id}.jpg"></span>
+      <b>${athlete}</b>
+      ${play?`<button aria-label="Move ${athlete} up" data-by="-1">↑</button><button aria-label="Move ${athlete} down" data-by="1">↓</button>`:reveal&&name?`<small>${mine===i+1?'✓ +1':mine?'You #'+mine:'—'}</small>`:''}
+    </div>`
+  }).join('')}</div><!--CREDITS-->`
+}
+function bindRanks(){
+  const list=main.querySelector('.ranks')
+  let rows=[...list.children],drag
+  function paint(){
+    rows.forEach((row,i)=>{
+      row.style.order=i
+      row.querySelector('.place').textContent=i+1
+      row.children[3].disabled=i===0
+      row.children[4].disabled=i===4
+    })
+  }
+  function save(){
+    rows.forEach(row=>list.append(row))
+    act('pick',{a:Number(rows.map(row=>row.dataset.id).join(''))})
+  }
+  paint()
+  for(const row of rows){
+    for(const btn of row.querySelectorAll('button'))btn.onclick=()=>{
+      if(drag)return
+      const i=rows.indexOf(row)
+      rows.splice(i+Number(btn.dataset.by),0,...rows.splice(i,1))
+      paint()
+      save()
+      if(!btn.disabled)btn.focus({preventScroll:true})
+    }
+    row.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0||e.target.closest('button'))return
+      row.setPointerCapture(e.pointerId)
+      drag={row,y:e.clientY,from:rows.indexOf(row),step:rows[1].offsetTop-rows[0].offsetTop}
+      row.classList.add('moving')
+    }
+    row.onpointermove=e=>{
+      if(drag?.row!==row||!e.isPrimary)return
+      const dy=e.clientY-drag.y
+      const target=Math.max(0,Math.min(4,drag.from+Math.round(dy/drag.step)))
+      const i=rows.indexOf(row)
+      if(target!==i){
+        rows.splice(target,0,...rows.splice(i,1))
+        paint()
+      }
+      row.style.transform='translateY('+(dy-(target-drag.from)*drag.step)+'px)'
+    }
+    row.onlostpointercapture=()=>{
+      if(drag?.row!==row)return
+      row.classList.remove('moving')
+      row.style.transform=''
+      drag=null
+      save()
+    }
+  }
+}
 function renderPoll(){
   const {players,host,answered,choice,reveal,leaders,votes,resume}=state
   const title=!reveal?'Who do you think is in the lead?':
@@ -367,7 +439,7 @@ if(remaining>0){
 }
 if(state.poll)return renderPoll()
 if(scores){
-panel(`<div class="tag">Final scores · out of ${state.total}</div><h2>Leaderboard</h2><p>${scores.filter(p=>p.score===scores[0].score).map(p=>escapeName(p.name)).join(' & ')} ${scores[1]?.score===scores[0].score?'tie for first!':'wins!'}</p>${scores.map(p=>`<div class="row"><span>${scores.findIndex(x=>x.score===p.score)+1}. ${escapeName(p.name)}${name===p.name?' (you)':''}</span><b>${p.score} / ${state.total}</b></div>`).join('')}<button class="gold" onclick="location.href='/'">Back to home</button>`)
+panel(`<div class="tag">Final scores · out of ${state.maxScore??state.total}</div><h2>Leaderboard</h2><p>${scores.filter(p=>p.score===scores[0].score).map(p=>escapeName(p.name)).join(' & ')} ${scores[1]?.score===scores[0].score?'tie for first!':'wins!'}</p>${scores.map(p=>`<div class="row"><span>${scores.findIndex(x=>x.score===p.score)+1}. ${escapeName(p.name)}${name===p.name?' (you)':''}</span><b>${p.score} / ${state.maxScore??state.total}</b></div>`).join('')}<button class="gold" onclick="location.href='/'">Back to home</button>`)
 return
 }
 const {reveal,number,total,photo,alt}=state
@@ -377,10 +449,15 @@ const existingVideo=main.querySelector('video[data-round="'+photo+'"]')
 const nextLabel=reveal
   ? (number===total?'Show final scores':'Reveal answer '+(number+1))
   : (number===total?'Reveal answer 1':'Next question')
-const controls=`${state.tapMap?countryMap():state.range?.scale?mileControl():state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${!state.name||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
+const controls=`${state.ranking?rankCards():state.tapMap?countryMap():state.range?.scale?mileControl():state.range?heightControl():options.map((v,i)=>`<button aria-pressed="${choice===i}" class="option ${correct===i?'right':choice===i?(reveal?'wrong':'selected'):''}" onclick="act('pick',{a:${i}})" ${!state.name||reveal?'disabled':''}><b>${'ABCD'[i]}</b>${v} ${correct===i?'✓':choice===i?(reveal?'✕':'•'):''}</button>`).join('')}
 ${host?`<p id="answered">${answered} of ${players.length} answered</p><button class="primary" onclick="advance()">${nextLabel}</button>`:''}
 ${host?'<div class="room-note" style="margin-top:23px">Host · Room '+code+'</div>':''}`
 const heading=`<div class="tag">${category} · ${reveal?'Answer':'Question'} ${number} of ${total}</div><h3>${prompt}</h3>`
+if(state.ranking){
+  panel(heading+controls,true)
+  if(name&&!reveal)bindRanks()
+  return
+}
 if(state.tapMap){
   panel(heading+controls,true)
   bindCountryMap()

@@ -24,7 +24,7 @@ if(range){
 }
 return new Response(bytes,{headers})
 }
-const image=url.pathname.match(/^\/photos\/(legacy|joe|poetry|robot|kerr|odyssey|portrait|[0-9]+)\.jpg$/)
+const image=url.pathname.match(/^\/photos\/(legacy|joe|poetry|robot|athlete[1-5]|kerr|odyssey|portrait|[0-9]+)\.jpg$/)
 if(image){
 const src=PHOTOS[image[1]]
 if(!src)return new Response('Not found',{status:404})
@@ -49,10 +49,11 @@ const room=await sql('SELECT * FROM rooms WHERE code=? AND created>?',code,cutof
 if(!room)return fail('Room not found. Check the code or ask your host.')
 const host=room.host===id
 // Keep the question indices stable for rooms that have already started.
-const start=room.step<0?800:Math.floor(room.step/100)*100
+const start=room.step<0?900:Math.floor(room.step/100)*100
 const legacy=start===0
-const set=start>=800?currentQuestions:currentQuestions.map(row=>{
-  if(row[7]==="kerr"){
+const set=start>=900?currentQuestions:currentQuestions.map(row=>{
+  if(row[11])return previousTravel
+  if(start<800 && row[7]==="kerr"){
     if(start<700)return previousFilm
     const original=row.slice()
     original[9]={...row[9],tolerance:100}
@@ -117,13 +118,17 @@ if(action==='finishClip'){
   return new Response(decodeMedia(FINISH),{headers:{'Content-Type':'video/mp4','Cache-Control':'private, no-store'}})
 }
 // Range picks and tolerances use integer steps (hundredths for the mile).
-function earnsPoint(index,pick){
+function points(index,pick){
   const row=questions[index]
-  return pick!=null && Math.abs(pick-row[2])<=(row[9]?.tolerance??0)
+  if(pick==null)return 0
+  if(row[11])return [...String(pick)].filter((id,i)=>id===String(row[2])[i]).length
+  return Number(Math.abs(pick-row[2])<=(row[9]?.tolerance??0))
 }
+// Each digit is a unique athlete ID in the player's chosen order.
+const ranking=questions[n]?.[11]
 const range=questions[n]?.[9]
 const optionCount=poll?await playerCount():range ? range.max-range.min+1 : 4
-if(Date.now()>=opensAt()&&action=='pick'&&me&&step>=0&&step<end&&!reveal&&Number.isInteger(a)&&a>=0&&a<optionCount){
+if(Date.now()>=opensAt()&&action=='pick'&&me&&step>=0&&step<end&&!reveal&&Number.isInteger(a)&&(ranking?[...String(a)].sort().join("")==="12345":a>=0&&a<optionCount)){
 const submitted=req.headers.get('x-step')
 if(submitted===String(step))await sql('INSERT OR REPLACE INTO picks SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM rooms WHERE code=? AND step=?)',code,id,n,a,code,step).run()
 }
@@ -139,10 +144,23 @@ if(poll){
 const [category,title,correct,A,B,C,D,photo,alt]=questions[n]
 if(reveal && questions[n][10]){
   state.fact=questions[n][10]
-  state.earned=earnsPoint(n,state.choice)
+  state.earned=Boolean(points(n,state.choice))
 }
 // A precision slider needs only its bounds, not thousands of option labels.
 const options=range?.scale ? [] : range ? Array.from({length:optionCount},(_,i)=> (range.min+i)+' '+range.unit) : [A,B,C,D]
+if(ranking){
+  const order=[1,2,3,4,5]
+  let seed=room.created
+  for(let i=5;i>1;i--){
+    const j=seed%i
+    seed=Math.floor(seed/i)
+    ;[order[i-1],order[j]]=[order[j],order[i-1]]
+  }
+  if(Number(order.join(''))===correct)order.reverse()
+  state.ranking=ranking
+  state.initial=Number(order.join(''))
+  if(reveal)state.points=points(n,state.choice)
+}
 if(range)state.range=range
 if(start>=600 && title.startsWith('Zendaya’s earrings at a London photocall'))state.tapMap=true
 if(photo)Object.assign(state,{photo,alt})
@@ -151,9 +169,9 @@ Object.assign(state,{number:n+1,reveal,category,title,options,correct:reveal?cor
 }
 if(step===end || (poll&&reveal)){
 const {results:picks}=await sql('SELECT * FROM picks WHERE room=? AND n>=0 AND n<?',code,poll?halfway:questions.length).all()
-const scores=results.map(p=>({name:p.name,score:picks.filter(x=>x.id===p.id&&earnsPoint(x.n,x.a)).length})).sort((a,b)=>b.score-a.score)
+const scores=results.map(p=>({name:p.name,score:picks.reduce((sum,x)=>sum+(x.id===p.id?points(x.n,x.a):0),0)})).sort((a,b)=>b.score-a.score)
 if(poll)state.leaders=scores.filter(p=>p.score===scores[0].score).map(p=>p.name)
-else state.scores=scores
+else {state.scores=scores;state.maxScore=questions.length+(start>=900?4:0)}
 }
 return send(state)
 }}
