@@ -9,6 +9,7 @@ return bytes.subarray(0,size)
 }
 export default {async fetch(req,{DB}){
 const url=new URL(req.url)
+if(url.pathname==='/quiz-preview.png')return new Response(decodeMedia(PREVIEW),{headers:{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'}})
 if(url.pathname==='/favicon.ico')return new Response(decodeMedia(FAVICON),{headers:{'Content-Type':'image/x-icon','Cache-Control':'public, max-age=86400'}})
 if(url.pathname==='/credits')return new Response(CREDITS,{headers:{'Content-Type':'text/html;charset=utf-8'}})
 if(url.pathname==='/clock')return Response.json(Date.now(),{headers:{'Cache-Control':'no-store'}})
@@ -33,7 +34,12 @@ return new Response(Uint8Array.from(atob(src),c=>c.charCodeAt(0)),{
   headers:{'Content-Type':'image/jpeg','Cache-Control':'public, max-age=86400'}
 })
 }
-if(url.pathname!='/api')return new Response(PAGE,{headers:{'Content-Type':'text/html;charset=utf-8'}})
+if(url.pathname!='/api'){
+  // Keep shared invitations linked to the right room without reflecting arbitrary parameters.
+  const invite=url.searchParams.get('room')
+  const query=/^[0-9]{6}$/.test(invite)?'?room='+invite:''
+  return new Response(PAGE.replace('ROOM_QUERY',query),{headers:{'Content-Type':'text/html;charset=utf-8'}})
+}
 const send=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}})
 const fail=error=>send({error},400)
 if(req.method!='POST'||!req.headers.get('Content-Type')?.startsWith('application/json'))return fail('Invalid request')

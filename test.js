@@ -485,3 +485,17 @@ const oldReveal=await call(p,'read')
 assert.match(oldReveal.title,/School of American Ballet/)
 assert.equal(oldReveal.fact,undefined)
 console.log('Passed partial ranking credit and original wording for ongoing games')
+
+for(const [query,expected] of [['',''],['?room=123456&extra=1','?room=123456'],['?room=bad','']]){
+  const html=await (await handle(new Request('https://merrellchristmasquiz.online/'+query))).text()
+  const head=html.split('</head>')[0]
+  assert.ok(head.includes('property="og:url" content="https://merrellchristmasquiz.online/'+expected+'"'))
+  assert.ok(head.includes('property="og:image" content="https://merrellchristmasquiz.online/quiz-preview.png"'))
+  assert.ok(head.includes('name="twitter:card" content="summary_large_image"'))
+  assert.ok(head.includes('property="og:description" content="Who remembers 2026 best?'))
+}
+const preview=await handle(new Request('http://local/quiz-preview.png'))
+assert.equal(preview.headers.get('content-type'),'image/png')
+const png=Buffer.from(await preview.arrayBuffer())
+assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1200,630])
+console.log('Passed homepage and invite link previews')
