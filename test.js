@@ -492,7 +492,7 @@ for(const [query,expected] of [['',''],['?room=123456&extra=1','?room=123456'],[
   assert.ok(head.includes('property="og:url" content="https://merrellchristmasquiz.online/'+expected+'"'))
   assert.ok(head.includes('property="og:image" content="https://merrellchristmasquiz.online/quiz-preview.png"'))
   assert.ok(head.includes('name="twitter:card" content="summary_large_image"'))
-  assert.ok(head.includes('property="og:description" content="Who remembers 2026 best?'))
+  assert.ok(head.includes('property="og:description" content="Who remembers anything about 2026?"'))
 }
 const preview=await handle(new Request('http://local/quiz-preview.png'))
 assert.equal(preview.headers.get('content-type'),'image/png')
